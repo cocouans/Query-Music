@@ -41,7 +41,7 @@ public class ImportadorMusicaService {
             // Insertar o recuperar al artista una sola vez
             Integer idArtista = obtenerOInsertarArtista(nombreArtistaOficial);
 
-            // 2. Traer TODOS los álbumes del artista (hasta 200 álbumes)
+            // 2. Traer álbumes del artista
             String urlAlbumes = "https://itunes.apple.com/lookup?id=" + artistId + "&entity=album&limit=200";
             JsonNode rootAlbumes = objectMapper.readTree(restTemplate.getForObject(urlAlbumes, String.class));
             JsonNode listaAlbumes = rootAlbumes.path("results");
@@ -49,7 +49,7 @@ public class ImportadorMusicaService {
             int insertadas = 0;
             int albumesProcesados = 0;
 
-            // 3. Por cada álbum, traer todas sus canciones
+            // 3. Por cada álbum, traer sus canciones
             for (JsonNode albumNode : listaAlbumes) {
                 if (!"collection".equals(albumNode.path("wrapperType").asText())) {
                     continue;
@@ -90,21 +90,8 @@ public class ImportadorMusicaService {
 
                         // Insertar o recuperar sin quemar secuencias SERIAL
                         Integer idAlbum = obtenerOInsertarAlbum(nombreAlbum, anioLanzamiento, urlPortada, idArtista);
-                        Integer idCancion = obtenerOInsertarCancion(nombreCancion, duracionSegundos, urlArchivo, idAlbum);
                         Integer idGenero = obtenerOInsertarGenero(nombreGenero);
-
-                        // Relación Canción - Género
-                        int filas = jdbcTemplate.update(
-                            "INSERT INTO musica.cancion_genero (id_genero, id_cancion) VALUES (?, ?) " +
-                            "ON CONFLICT (id_genero, id_cancion) DO NOTHING",
-                            idGenero, idCancion
-                        );
-                        if (filas > 0) {
-                            registrarSql(String.format(
-                                "INSERT INTO musica.cancion_genero (id_genero, id_cancion) VALUES (%d, %d)",
-                                idGenero, idCancion
-                            ));
-                        }
+                        obtenerOInsertarCancion(nombreCancion, duracionSegundos, urlArchivo, idAlbum, idGenero);
 
                         insertadas++;
                     }
@@ -119,7 +106,9 @@ public class ImportadorMusicaService {
             return "Listo: se procesaron " + albumesProcesados + " álbumes y " + insertadas + " canciones para '" + nombreArtistaOficial + "'.";
 
         } catch (Exception e) {
-            return "Error al importar discografía: " + e.getMessage();
+            e.printStackTrace();
+            String detalle = (e.getCause() != null) ? e.getCause().getMessage() : e.getMessage();
+            return "Error al importar discografía: " + detalle;
         }
     }
 
@@ -159,7 +148,7 @@ public class ImportadorMusicaService {
         return id;
     }
 
-    private Integer obtenerOInsertarCancion(String nombreCancion, int duracionSegundos, String urlArchivo, Integer idAlbum) {
+    private Integer obtenerOInsertarCancion(String nombreCancion, int duracionSegundos, String urlArchivo, Integer idAlbum, Integer idGenero) {
         var lista = jdbcTemplate.queryForList(
             "SELECT id_cancion FROM musica.cancion WHERE nombre_cancion = ? AND id_album = ?",
             Integer.class, nombreCancion, idAlbum
@@ -167,12 +156,12 @@ public class ImportadorMusicaService {
         if (!lista.isEmpty()) return lista.get(0);
 
         Integer id = jdbcTemplate.queryForObject(
-            "INSERT INTO musica.cancion (nombre_cancion, duracion_segundos, url_archivo, id_album) VALUES (?, ?, ?, ?) RETURNING id_cancion",
-            Integer.class, nombreCancion, duracionSegundos, urlArchivo, idAlbum
+            "INSERT INTO musica.cancion (nombre_cancion, duracion_segundos, url_archivo, id_album, id_genero) VALUES (?, ?, ?, ?, ?) RETURNING id_cancion",
+            Integer.class, nombreCancion, duracionSegundos, urlArchivo, idAlbum, idGenero
         );
         registrarSql(String.format(
-            "INSERT INTO musica.cancion (nombre_cancion, duracion_segundos, url_archivo, id_album) VALUES ('%s', %d, '%s', %d)",
-            esc(nombreCancion), duracionSegundos, esc(urlArchivo), idAlbum
+            "INSERT INTO musica.cancion (nombre_cancion, duracion_segundos, url_archivo, id_album, id_genero) VALUES ('%s', %d, '%s', %d, %d)",
+            esc(nombreCancion), duracionSegundos, esc(urlArchivo), idAlbum, idGenero
         ));
         return id;
     }
