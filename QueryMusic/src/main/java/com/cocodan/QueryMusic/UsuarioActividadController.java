@@ -80,17 +80,6 @@ public class UsuarioActividadController {
                 """,
                 idUsuario
             ));
-            res.put("auditoria", jdbcTemplate.queryForList(
-                """
-                SELECT id_auditoria, operacion, id_suscripcion, estado_anterior, estado_nuevo,
-                       monto_anterior, monto_nuevo, usuario_bd, fecha_hora
-                FROM facturacion.auditoria_suscripcion
-                WHERE id_usuario = ?
-                ORDER BY id_auditoria DESC
-                LIMIT 30
-                """,
-                idUsuario
-            ));
             return ResponseEntity.ok(res);
         } catch (RuntimeException ex) {
             return ResponseEntity.badRequest().body(Map.of("error", ex.getMessage()));
@@ -141,6 +130,17 @@ public class UsuarioActividadController {
         try {
             operacionesService.registrarInteraccion(idUsuario, idCancion, meGusta);
             return ResponseEntity.ok(Map.of("mensaje", "Actividad registrada vía procedimiento almacenado"));
+        } catch (RuntimeException ex) {
+            return ResponseEntity.badRequest().body(Map.of("error", ex.getMessage()));
+        }
+    }
+
+    // Quitar "Me gusta" (actualiza la fila existente; no crea otra)
+    @PostMapping("/actividad/quitar-me-gusta")
+    public ResponseEntity<?> quitarMeGusta(@RequestParam int idUsuario, @RequestParam int idCancion) {
+        try {
+            operacionesService.quitarMeGusta(idUsuario, idCancion);
+            return ResponseEntity.ok(Map.of("mensaje", "Me gusta eliminado"));
         } catch (RuntimeException ex) {
             return ResponseEntity.badRequest().body(Map.of("error", ex.getMessage()));
         }

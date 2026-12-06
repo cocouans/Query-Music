@@ -19,7 +19,7 @@ public class MusicaController {
 
     // 1. Catálogo completo
     @GetMapping("/canciones")
-    public List<Map<String, Object>> listarCanciones() {
+    public List<Map<String, Object>> listarCanciones(@RequestParam(defaultValue = "500") int limite, @RequestParam(defaultValue = "0") int offset) {
         String sql = """
             SELECT c.id_cancion, c.nombre_cancion, c.duracion_segundos, c.url_archivo,
                    al.id_album, al.nombre_album, al.anio_lanzamiento, al.url_portada,
@@ -29,8 +29,9 @@ public class MusicaController {
             JOIN musica.artista ar ON al.id_artista = ar.id_artista
             JOIN musica.genero g ON c.id_genero = g.id_genero
             ORDER BY c.id_cancion DESC
+            LIMIT ? OFFSET ?
             """;
-        return jdbcTemplate.queryForList(sql);
+        return jdbcTemplate.queryForList(sql, Math.min(Math.max(limite, 1), 2000), Math.max(offset, 0));
     }
 
     // 2. Listar géneros con conteo de canciones
@@ -59,6 +60,22 @@ public class MusicaController {
             ORDER BY al.anio_lanzamiento DESC NULLS LAST, al.nombre_album ASC
             """;
         return jdbcTemplate.queryForList(sql);
+    }
+
+    // Álbumes al azar para el inicio
+    @GetMapping("/albumes/aleatorios")
+    public List<Map<String, Object>> albumesAleatorios(@RequestParam(defaultValue = "12") int limite) {
+        String sql = """
+            SELECT al.id_album, al.nombre_album, al.anio_lanzamiento, al.url_portada,
+                   ar.id_artista, ar.nombre_artista, COUNT(c.id_cancion) AS total_canciones
+            FROM musica.album al
+            JOIN musica.artista ar ON al.id_artista = ar.id_artista
+            JOIN musica.cancion c ON c.id_album = al.id_album
+            GROUP BY al.id_album, al.nombre_album, al.anio_lanzamiento, al.url_portada, ar.id_artista, ar.nombre_artista
+            ORDER BY random()
+            LIMIT ?
+            """;
+        return jdbcTemplate.queryForList(sql, Math.min(Math.max(limite, 1), 40));
     }
 
     // 4. Canciones de un álbum específico
