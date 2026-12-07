@@ -477,6 +477,7 @@
             #appView { padding-bottom: 185px; }
             .player-actions { justify-content: flex-start; }
         }
+    .row-scroll{display:grid;grid-auto-flow:column;grid-auto-columns:172px;gap:16px;overflow-x:auto;padding:4px 2px 12px;margin-bottom:8px}
     </style>
 </head>
 <body>
@@ -488,7 +489,7 @@
                 <div class="brand-dot">Q</div>
                 <span>QueryMusic</span>
             </div>
-            <p class="auth-subtitle">Plataforma de streaming conectada a PostgreSQL / Supabase.</p>
+            <p class="auth-subtitle">Tu música y tus playlists, en un solo lugar.</p>
 
             <div class="auth-tabs">
                 <button class="auth-tab active" id="tabLogin" onclick="cambiarTabAuth('login')">Iniciar Sesión</button>
@@ -542,7 +543,7 @@
 
                     <nav class="nav-list">
                         <button class="nav-item active" data-sec="catalogo" onclick="irASeccion('catalogo')">
-                            <span>Inicio / Géneros</span>
+                            <span>Inicio</span>
                             <span class="tag-mini" id="countCanciones">0</span>
                         </button>
                         <button class="nav-item" data-sec="albumes" onclick="irASeccion('albumes')">
@@ -550,12 +551,10 @@
                             <span class="tag-mini" id="countAlbumes">0</span>
                         </button>
                         <button class="nav-item" data-sec="top" onclick="irASeccion('top')">
-                            <span>Top Ranking</span>
-                            <span class="tag-mini">FN</span>
+                            <span>Top canciones</span>
                         </button>
                         <button class="nav-item" data-sec="buscar" onclick="irASeccion('buscar')">
-                            <span>Buscador Global</span>
-                            <span class="tag-mini">UNION</span>
+                            <span>Buscar</span>
                         </button>
                         <button class="nav-item" data-sec="playlists" onclick="irASeccion('playlists')">
                             <span>Mis Playlists</span>
@@ -566,20 +565,13 @@
                             <span class="tag-mini" id="countHistorial">0</span>
                         </button>
                         <button class="nav-item" data-sec="match" onclick="irASeccion('match')">
-                            <span>Match Musical</span>
-                            <span class="tag-mini">INTERSECT</span>
+                            <span>Match musical</span>
                         </button>
                         <button class="nav-item" data-sec="suscripcion" onclick="irASeccion('suscripcion')">
-                            <span>Suscripción y Auditoría</span>
-                            <span class="tag-mini">TX / TG</span>
+                            <span>Mi plan</span>
                         </button>
                         <button class="nav-item" data-sec="importar" onclick="irASeccion('importar')">
-                            <span>Importar iTunes</span>
-                            <span class="tag-mini">API</span>
-                        </button>
-                        <button class="nav-item" data-sec="logs" onclick="irASeccion('logs')">
-                            <span>Monitor de BD</span>
-                            <span class="tag-mini" id="countLogs">0</span>
+                            <span>Agregar música</span>
                         </button>
                     </nav>
                 </div>
@@ -607,8 +599,8 @@
                 <section id="sec-catalogo" class="section-view active">
                     <div class="section-header">
                         <div>
-                            <h2>Catálogo y Géneros</h2>
-                            <p>Selecciona un género para ejecutar <code>musica.fn_catalogo_por_genero</code> o reproduce todo lo visible en cola.</p>
+                            <h2>Descubre</h2>
+                            <p>Álbumes al azar y canciones por género.</p>
                         </div>
                         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
                             <button class="btn btn-primary" onclick="reproducirCatalogoVisible()">▶ Reproducir lista</button>
@@ -616,6 +608,9 @@
                         </div>
                     </div>
 
+                    <div class="section-header" style="margin-bottom:12px"><div><h3>Álbumes para ti</h3></div><button class="btn btn-secondary btn-sm" onclick="cargarAlbumesAleatorios()">🔀 Mezclar</button></div>
+                    <div id="albumesAleatorios" class="row-scroll"></div>
+                    <h3 style="margin:22px 0 12px">Canciones</h3>
                     <div id="generosChips" class="chips-row"></div>
 
                     <div class="toolbar">
@@ -630,7 +625,7 @@
                     <div class="section-header">
                         <div>
                             <h2>Explorar Álbumes</h2>
-                            <p>Consulta la tabla <code>musica.album</code> y <code>musica.artista</code>; abre cualquier álbum para reproducirlo completo.</p>
+                            <p>Todos los álbumes disponibles. Ábrelos para escucharlos completos.</p>
                         </div>
                         <button class="btn btn-secondary" onclick="cargarAlbumes()">Actualizar</button>
                     </div>
@@ -663,7 +658,7 @@
                     <div class="section-header">
                         <div>
                             <h2>Top Canciones Más Gustadas</h2>
-                            <p>Ranking generado por <code>musica.fn_top_canciones_me_gusta</code> en PostgreSQL.</p>
+                            <p>Las canciones que más les gustan a todos.</p>
                         </div>
                         <div style="display: flex; gap: 8px; align-items: center;">
                             <select id="selectTopLimite" style="width: auto;" onchange="cargarTopCanciones()">
@@ -682,14 +677,14 @@
                 <section id="sec-buscar" class="section-view">
                     <div class="section-header">
                         <div>
-                            <h2>Buscador Global (SQL UNION)</h2>
+                            <h2>Buscar</h2>
                             <p>Busca Artistas, Álbumes y Canciones. Haz clic en un Artista o Álbum para ver y reproducir sus canciones.</p>
                         </div>
                     </div>
 
                     <div class="toolbar">
                         <input id="inputBuscar" placeholder="Escribe un nombre (ej. KiiiKiii, NewJeans, Love)..." onkeydown="if(event.key==='Enter') buscarUnion()">
-                        <button class="btn btn-primary" onclick="buscarUnion()">Buscar con UNION</button>
+                        <button class="btn btn-primary" onclick="buscarUnion()">Buscar</button>
                     </div>
 
                     <div id="resultadosUnion" class="songs-grid"></div>
@@ -700,7 +695,7 @@
                     <div class="section-header">
                         <div>
                             <h2>Mis Playlists</h2>
-                            <p>Reproduce playlists completas en orden, reordena canciones (<code>orden_reproduccion</code>) o agrega temas con <code>sp_agregar_cancion_playlist</code>.</p>
+                            <p>Crea listas, reordénalas y reprodúcelas completas.</p>
                         </div>
                         <button class="btn btn-secondary" onclick="cargarPlaylists()">Recargar</button>
                     </div>
@@ -736,7 +731,7 @@
 
                         <div class="toolbar">
                             <select id="selectCancionParaPl"></select>
-                            <button class="btn btn-primary" onclick="agregarCancionDesdeSelect()">+ Agregar canción (CALL)</button>
+                            <button class="btn btn-primary" onclick="agregarCancionDesdeSelect()">+ Agregar</button>
                         </div>
 
                         <h4 style="margin: 14px 0 10px;">Canciones en esta playlist (en orden de reproducción)</h4>
@@ -749,7 +744,7 @@
                     <div class="section-header">
                         <div>
                             <h2>Mis Favoritos e Historial</h2>
-                            <p>Todo lo registrado en <code>usuarios.usuario_cancion</code> vía <code>sp_registrar_actividad</code>.</p>
+                            <p>Tus canciones con ♥ y todo lo que has escuchado.</p>
                         </div>
                         <button class="btn btn-secondary" onclick="cargarActividadCompleta()">Actualizar</button>
                     </div>
@@ -776,7 +771,7 @@
                 <section id="sec-match" class="section-view">
                     <div class="section-header">
                         <div>
-                            <h2>Match Musical (SQL INTERSECT)</h2>
+                            <h2>Match musical</h2>
                             <p>Compara tus canciones con "Me gusta" frente a cualquier otro usuario registrado.</p>
                         </div>
                         <button class="btn btn-primary" id="btnPlayMatch" style="display: none;" onclick="reproducirMatch()">▶ Reproducir Match</button>
@@ -795,62 +790,28 @@
 
                 <!-- 8. SUSCRIPCIÓN Y AUDITORÍA EN VIVO -->
                 <section id="sec-suscripcion" class="section-view">
-                    <div class="section-header">
-                        <div>
-                            <h2>Suscripción, Cancelación y Auditoría</h2>
-                            <p>Conecta <code>sp_registrar_suscripcion</code>, <code>sp_cancelar_suscripcion</code>, <code>fn_tiene_suscripcion_activa</code>, <code>fn_fecha_proxima_suscripcion</code> y la tabla <code>auditoria_suscripcion</code>.</p>
-                        </div>
-                        <button class="btn btn-secondary" onclick="cargarResumenSuscripcion()">Recargar estado</button>
-                    </div>
-
+                    <div class="section-header"><div><h2>Mi plan</h2><p>Gestiona tu suscripción a QueryMusic.</p></div></div>
                     <div class="stats-grid">
-                        <div class="stat-box">
-                            <small>Estado (fn_tiene_suscripcion_activa)</small>
-                            <strong id="subStatActiva">--</strong>
-                        </div>
-                        <div class="stat-box">
-                            <small>Próxima fecha (fn_fecha_proxima_suscripcion)</small>
-                            <strong id="subStatProxima">--</strong>
-                        </div>
-                        <div class="stat-box">
-                            <small>Suscripciones registradas</small>
-                            <strong id="subStatTotal">0</strong>
-                        </div>
+                        <div class="stat-box"><small>Estado</small><strong id="subStatActiva">--</strong></div>
+                        <div class="stat-box"><small>Próxima fecha de inicio</small><strong id="subStatProxima">--</strong></div>
+                        <div class="stat-box"><small>Suscripciones</small><strong id="subStatTotal">0</strong></div>
                     </div>
-
-                    <!-- Contratar nueva suscripción -->
                     <div class="panel-card">
-                        <h4 style="margin-bottom: 10px;">Registrar nueva suscripción ($79.00 — @Transactional + CALL)</h4>
-                        <div class="toolbar" style="margin-bottom: 10px;">
-                            <select id="selectEstadoPago" style="max-width: 240px;"></select>
-                            <input id="inputDescSuscripcion" value="Plan Mensual Estándar" placeholder="Descripción del plan">
-                            <button class="btn btn-primary" onclick="activarSuscripcionForm()">Activar Suscripción</button>
-                            <button class="btn btn-danger" onclick="activarSuscripcion(999, 'Prueba Rollback')">Probar Error/Rollback (ID 999)</button>
-                        </div>
-                        <div id="resultadoTxBox" style="display: none; margin-top: 10px; background: #101016; padding: 12px; border-radius: 10px;">
-                            <pre id="resultadoTxTexto" style="white-space: pre-wrap; font-family: Consolas, monospace; font-size: 0.84rem;"></pre>
-                        </div>
+                        <h4 style="margin-bottom:10px">Plan Mensual Estándar — $79.00</h4>
+                        <select id="selectEstadoPago" style="display:none"></select>
+                        <input id="inputDescSuscripcion" type="hidden" value="Plan Mensual Estándar">
+                        <button class="btn btn-primary" onclick="activarSuscripcionForm()">Activar plan</button>
+                        <div id="resultadoTxBox" style="display:none;margin-top:10px;background:#101016;padding:12px;border-radius:10px"><pre id="resultadoTxTexto" style="white-space:pre-wrap;font-size:.84rem"></pre></div>
                     </div>
-
-                    <!-- Historial de suscripciones con botón Cancelar -->
-                    <div class="panel-card">
-                        <h4 style="margin-bottom: 12px;">Mis Suscripciones (facturacion.suscripcion)</h4>
-                        <div id="suscripcionesTableWrap" class="table-wrap"></div>
-                    </div>
-
-                    <!-- Auditoría generada por el Trigger -->
-                    <div class="panel-card">
-                        <h4 style="margin-bottom: 12px;">Auditoría en Vivo (Trigger fn_tg_auditoria_suscripcion)</h4>
-                        <div id="auditoriaTableWrap" class="table-wrap"></div>
-                    </div>
+                    <div class="panel-card"><h4 style="margin-bottom:12px">Mis suscripciones</h4><div id="suscripcionesTableWrap" class="table-wrap"></div></div>
                 </section>
 
                 <!-- 9. IMPORTADOR ITUNES -->
                 <section id="sec-importar" class="section-view">
                     <div class="section-header">
                         <div>
-                            <h2>Importar Música desde iTunes</h2>
-                            <p>Descarga artistas, álbumes, portadas y previews directo a tus tablas en Supabase.</p>
+                            <h2>Agregar música</h2>
+                            <p>Busca un artista y agrega su discografía, portadas y previews al catálogo.</p>
                         </div>
                     </div>
 
@@ -858,7 +819,7 @@
                         <div class="toolbar" style="margin-bottom: 0;">
                             <input id="inputArtistaImport" placeholder="Nombre del artista (ej. NewJeans, Daft Punk, Luis Miguel)">
                             <input type="number" id="inputLimiteImport" value="15" min="1" max="50" style="max-width: 120px;">
-                            <button id="btnImportar" class="btn btn-primary" onclick="importarArtista()">Importar a Supabase</button>
+                            <button id="btnImportar" class="btn btn-primary" onclick="importarArtista()">Agregar al catálogo</button>
                         </div>
                     </div>
                 </section>
@@ -870,9 +831,10 @@
                             <h2>Monitor de Operaciones y Errores de BD</h2>
                             <p>Historial en vivo de llamadas REST y excepciones capturadas de PostgreSQL.</p>
                         </div>
-                        <button class="btn btn-secondary" onclick="limpiarLogs()">Limpiar historial</button>
+                        <div style="display:flex;gap:8px"><button class="btn btn-danger" onclick="activarSuscripcion(999,'Prueba Rollback')">Probar rollback</button><button class="btn btn-secondary" onclick="limpiarLogs()">Limpiar historial</button></div>
                     </div>
 
+                    <span id="countLogs" style="display:none">0</span>
                     <div id="logsContainer" class="log-list">
                         <div class="empty-state">Aún no hay operaciones registradas en esta sesión.</div>
                     </div>
@@ -909,7 +871,7 @@
             </div>
 
             <div class="player-actions">
-                <span id="playStatusChip" class="status-chip" style="display: none;">Guardado en BD</span>
+                <span id="playStatusChip" class="status-chip" style="display: none;">En tu historial</span>
                 <button id="playerLikeBtn" class="like-btn" onclick="toggleLikeActual()" disabled>♡ Me gusta</button>
             </div>
         </footer>
@@ -941,6 +903,8 @@
         let historialCache = [];
         let matchCache = [];
         let cancionParaModal = null;
+        let listaCatalogoRender = [];
+        let limiteCatalogo = 60;
 
         // Estado de la Cola de Reproducción
         let colaReproduccion = [];
@@ -985,6 +949,8 @@
             const text = document.getElementById(idBox + "Text");
             box.className = `alert show ${esError ? 'alert-error' : 'alert-ok'}`;
             text.textContent = mensaje;
+            clearTimeout(box._t);
+            box._t = setTimeout(() => box.classList.remove('show'), esError ? 9000 : 4500);
         }
 
         function ocultarAlerta(idBox) {
@@ -1080,7 +1046,7 @@
             }
 
             iniciarAppConUsuario({ id_usuario: data.id_usuario, nombre_usuario: nombre, correo });
-            mostrarAlerta('appAlert', `${data.mensaje} (ID: ${data.id_usuario}). Tu trigger creó tu playlist automática.`);
+            mostrarAlerta('appAlert', `${data.mensaje} (ID: ${data.id_usuario}). Creamos tu playlist "Mis Favoritas".`);
             registrarLog('POST /api/usuarios/registrar', true, `Usuario creado ID ${data.id_usuario}`);
         }
 
@@ -1175,7 +1141,7 @@
             actualizarBotonLikePlayer(c.id_cancion);
 
             if (!c.url_archivo) {
-                mostrarAlerta('appAlert', 'Esta canción no tiene archivo de audio (url_archivo vacío).', true);
+                mostrarAlerta('appAlert', 'Esta canción no tiene vista previa disponible.', true);
             } else {
                 audio.src = c.url_archivo;
                 audio.play().catch(() => {});
@@ -1187,7 +1153,7 @@
         }
 
         function refrescarResaltadoReproduccion() {
-            renderCatalogo();
+            renderCatalogo(listaCatalogoRender);
             if (playlistActiva && playlistCancionesCache.length > 0) renderCancionesPlaylist();
             if (coleccionDetalleTracks.length > 0) renderColeccionDetalleTracks();
         }
@@ -1214,6 +1180,8 @@
 
         function cancionAnterior() {
             if (colaReproduccion.length === 0) return;
+            const au = document.getElementById('audioPlayer');
+            if (au.currentTime > 3) { au.currentTime = 0; return; }
             indiceCola = (indiceCola - 1 + colaReproduccion.length) % colaReproduccion.length;
             reproducirActualDeCola();
         }
@@ -1234,7 +1202,7 @@
                 if (nuevoEstado === 1) likesSesion.add(idCancion);
                 else likesSesion.delete(idCancion);
 
-                renderCatalogo();
+                renderCatalogo(listaCatalogoRender);
                 if (resultadosBusquedaCache.length > 0) renderResultadosBusqueda();
                 if (idCancionActual === idCancion) actualizarBotonLikePlayer(idCancion);
             }
@@ -1247,7 +1215,10 @@
 
         async function guardarInteraccionBD(idCancion, meGusta, esReproduccion) {
             if (!usuarioActual) return false;
-            const url = `/api/actividad/interaccion?idUsuario=${usuarioActual.id_usuario}&idCancion=${idCancion}&meGusta=${meGusta}`;
+            const quitar = (meGusta === 0 && !esReproduccion);
+            const url = quitar
+                ? `/api/actividad/quitar-me-gusta?idUsuario=${usuarioActual.id_usuario}&idCancion=${idCancion}`
+                : `/api/actividad/interaccion?idUsuario=${usuarioActual.id_usuario}&idCancion=${idCancion}&meGusta=${meGusta}`;
             const res = await fetch(url, { method: 'POST' });
             const data = await parseResponse(res);
 
@@ -1263,19 +1234,21 @@
                 setTimeout(() => { chip.style.display = 'none'; }, 2800);
                 registrarLog('CALL sp_registrar_actividad', true, `Reproducción registrada (Canción #${idCancion})`);
             } else {
-                mostrarAlerta('appAlert', meGusta === 1 ? 'Agregado a Favoritos en PostgreSQL' : 'Quitado de Favoritos en PostgreSQL');
+                mostrarAlerta('appAlert', meGusta === 1 ? 'Agregado a tus favoritos' : 'Quitado de tus favoritos');
                 registrarLog('CALL sp_registrar_actividad', true, `Like=${meGusta} en Canción #${idCancion}`);
             }
 
-            cargarActividadCompleta();
+            if (esReproduccion) { const n = document.getElementById('countHistorial'); n.textContent = (parseInt(n.textContent) || 0) + 1; }
+            else cargarActividadCompleta();
             return true;
         }
 
         // ==================== 1. CATÁLOGO Y GÉNEROS ====================
         async function cargarCatalogoYGeneros() {
+            cargarAlbumesAleatorios();
             generoActivoId = null;
             const [resCan, resGen] = await Promise.all([
-                fetch('/api/musica/canciones'),
+                fetch('/api/musica/canciones?limite=500'),
                 fetch('/api/musica/generos')
             ]);
             const dataCan = await parseResponse(resCan);
@@ -1308,6 +1281,7 @@
 
         async function seleccionarGenero(idGenero, nombreGenero = 'Todos') {
             generoActivoId = idGenero;
+            limiteCatalogo = 60;
             renderGenerosChips();
             document.getElementById('filtroLocal').value = '';
 
@@ -1330,6 +1304,7 @@
         }
 
         function filtrarCatalogoLocal() {
+            limiteCatalogo = 60;
             const q = document.getElementById('filtroLocal').value.toLowerCase().trim();
             const base = generoActivoId === null ? cancionesCache : cancionesVisibles;
             if (!q && generoActivoId === null) {
@@ -1347,13 +1322,14 @@
 
         function renderCatalogo(listaPersonalizada = null) {
             const lista = listaPersonalizada || cancionesVisibles;
+            listaCatalogoRender = lista;
             const grid = document.getElementById('catalogoGrid');
             if (lista.length === 0) {
                 grid.innerHTML = `<div class="empty-state" style="grid-column: 1/-1;">No hay canciones para mostrar.</div>`;
                 return;
             }
 
-            grid.innerHTML = lista.map((c, idx) => {
+            grid.innerHTML = lista.slice(0, limiteCatalogo).map((c, idx) => {
                 const liked = likesSesion.has(c.id_cancion);
                 const isPlaying = c.id_cancion === idCancionActual;
                 return `
@@ -1374,17 +1350,31 @@
                         </div>
                     </div>
                 `;
-            }).join('');
+            }).join('') + (lista.length > limiteCatalogo ? `<div style="grid-column:1/-1;text-align:center"><button class="btn btn-secondary" onclick="limiteCatalogo += 60; renderCatalogo(listaCatalogoRender)">Mostrar más (${lista.length - limiteCatalogo})</button></div>` : '');
         }
 
         function reproducirDesdeCatalogo(idx) {
-            const etiqueta = generoActivoId === null ? 'Catálogo' : 'Género';
-            reproducirCola(cancionesVisibles, idx, etiqueta);
+            reproducirCola(listaCatalogoRender, idx, generoActivoId === null ? 'Catálogo' : 'Género');
         }
 
         function reproducirCatalogoVisible() {
-            const etiqueta = generoActivoId === null ? 'Catálogo' : 'Género';
-            reproducirCola(cancionesVisibles, 0, etiqueta);
+            reproducirCola(listaCatalogoRender, 0, generoActivoId === null ? 'Catálogo' : 'Género');
+        }
+
+        async function cargarAlbumesAleatorios() {
+            const cont = document.getElementById('albumesAleatorios');
+            const res = await fetch('/api/musica/albumes/aleatorios?limite=12');
+            const data = await parseResponse(res);
+            if (!res.ok || !Array.isArray(data) || data.length === 0) {
+                cont.innerHTML = `<div class="empty-state">Aún no hay álbumes. Agrega música desde "Agregar música".</div>`;
+                return;
+            }
+            cont.innerHTML = data.map(a => `
+                <div class="song-card clickable" onclick="abrirDetalleColeccion('album', ${a.id_album}, '${escJs(a.nombre_album)}', '${escJs(a.nombre_artista + (a.anio_lanzamiento ? ' · ' + a.anio_lanzamiento : ''))}', '${escJs(a.url_portada || DEFAULT_COVER)}')">
+                    <div class="cover-wrap"><img src="${escapeHtml(a.url_portada || DEFAULT_COVER)}" onerror="this.src='${DEFAULT_COVER}'" alt="Portada"></div>
+                    <div class="song-title" title="${escapeHtml(a.nombre_album)}">${escapeHtml(a.nombre_album)}</div>
+                    <div class="song-artist">${escapeHtml(a.nombre_artista)}${a.anio_lanzamiento ? ' · ' + a.anio_lanzamiento : ''}</div>
+                </div>`).join('');
         }
 
         // ==================== 2. EXPLORAR ÁLBUMES Y ARTISTAS ====================
@@ -1519,7 +1509,7 @@
             const res = await fetch(`/api/musica/buscar?q=${encodeURIComponent(q)}`);
             const items = await parseResponse(res);
             if (!res.ok) {
-                mostrarAlerta('appAlert', items.error || 'Error en búsqueda UNION', true);
+                mostrarAlerta('appAlert', items.error || 'Error en la búsqueda', true);
                 registrarLog('GET /api/musica/buscar', false, items.error || 'Error');
                 return;
             }
@@ -1574,7 +1564,7 @@
                 }));
             const elegida = resultadosBusquedaCache[idx];
             const pos = soloCanciones.findIndex(x => x.id_cancion === elegida.id);
-            reproducirCola(soloCanciones, pos >= 0 ? pos : 0, 'Búsqueda UNION');
+            reproducirCola(soloCanciones, pos >= 0 ? pos : 0, 'Búsqueda');
         }
 
         // ==================== 5. PLAYLISTS ====================
@@ -1962,6 +1952,7 @@
         }
 
         // ==================== 8. SUSCRIPCIÓN Y AUDITORÍA ====================
+        const esInactiva = x => ['Cancelado','Fallido'].includes(x.estado_pago) || Number(x.id_estado_pago) === 3;
         async function cargarResumenSuscripcion() {
             if (!usuarioActual) return;
             const res = await fetch(`/api/suscripciones/resumen/${usuarioActual.id_usuario}`);
@@ -2004,13 +1995,13 @@
                                     <td>#${s.id_suscripcion}</td>
                                     <td>${escapeHtml(s.descripcion || '--')}</td>
                                     <td>$${s.monto}</td>
-                                    <td><span class="badge ${s.id_estado_pago === 3 ? 'badge-danger' : 'badge-Cancion'}">${escapeHtml(s.estado_pago || 'Estado ' + s.id_estado_pago)}</span></td>
+                                    <td><span class="badge ${esInactiva(s) ? 'badge-danger' : 'badge-Cancion'}">${escapeHtml(s.estado_pago || 'Estado ' + s.id_estado_pago)}</span></td>
                                     <td>${formatFecha(s.fecha_inicio)}</td>
                                     <td>${formatFecha(s.fecha_fin)}</td>
                                     <td>
-                                        ${s.id_estado_pago !== 3
-                                            ? `<button class="btn btn-danger btn-sm" onclick="cancelarSuscripcion(${s.id_suscripcion})">Cancelar (CALL)</button>`
-                                            : `<span class="time-pill">Cancelada</span>`}
+                                        ${!esInactiva(s)
+                                            ? `<button class="btn btn-danger btn-sm" onclick="cancelarSuscripcion(${s.id_suscripcion})">Cancelar plan</button>`
+                                            : `<span class="time-pill">Inactiva</span>`}
                                     </td>
                                 </tr>
                             `).join('')}
@@ -2019,33 +2010,6 @@
                 `;
             }
 
-            // Tabla auditoria_suscripcion
-            const audWrap = document.getElementById('auditoriaTableWrap');
-            const auds = data.auditoria || [];
-            if (auds.length === 0) {
-                audWrap.innerHTML = `<div class="empty-state">Activa o cancela una suscripción para ver los registros automáticos del trigger.</div>`;
-            } else {
-                audWrap.innerHTML = `
-                    <table>
-                        <thead>
-                            <tr><th>ID</th><th>Operación</th><th>Suscripción</th><th>Estado Ant → Nuevo</th><th>Monto</th><th>Usuario BD</th><th>Fecha</th></tr>
-                        </thead>
-                        <tbody>
-                            ${auds.map(a => `
-                                <tr>
-                                    <td>#${a.id_auditoria}</td>
-                                    <td><span class="badge badge-Artista">${escapeHtml(a.operacion)}</span></td>
-                                    <td>#${a.id_suscripcion}</td>
-                                    <td>${a.estado_anterior ?? '—'} → ${a.estado_nuevo ?? '—'}</td>
-                                    <td>$${a.monto_nuevo ?? a.monto_anterior ?? '--'}</td>
-                                    <td>${escapeHtml(a.usuario_bd || '--')}</td>
-                                    <td>${formatFecha(a.fecha_hora)}</td>
-                                </tr>
-                            `).join('')}
-                        </tbody>
-                    </table>
-                `;
-            }
         }
 
         function activarSuscripcionForm() {
@@ -2064,7 +2028,7 @@
             box.style.display = 'block';
 
             if (!res.ok) {
-                const msg = data.error || 'Error en procedimiento almacenado';
+                const msg = data.error || 'No se pudo activar el plan';
                 mostrarAlerta('appAlert', msg, true);
                 texto.style.color = '#fca5a5';
                 texto.textContent = msg;
@@ -2080,7 +2044,7 @@
         }
 
         async function cancelarSuscripcion(idSuscripcion) {
-            if (!confirm(`¿Cancelar la suscripción #${idSuscripcion} mediante sp_cancelar_suscripcion?`)) return;
+            if (!confirm(`¿Seguro que quieres cancelar tu suscripción #${idSuscripcion}?`)) return;
 
             const url = `/api/suscripciones/cancelar?idSuscripcion=${idSuscripcion}`;
             const res = await fetch(url, { method: 'POST' });
@@ -2122,9 +2086,19 @@
                 registrarLog('POST /api/musica/importar', false, err.message);
             } finally {
                 btn.disabled = false;
-                btn.textContent = 'Importar a Supabase';
+                btn.textContent = 'Agregar al catálogo';
             }
         }
+
+        window.addEventListener('unhandledrejection', e => {
+            const r = e.reason;
+            console.error('Error no controlado:', r);
+            const esRed = r instanceof TypeError && /fetch|network/i.test(r.message || '');
+            const msg = esRed ? 'No se pudo conectar con el servidor. Intenta de nuevo.'
+                              : 'Error inesperado: ' + ((r && r.message) || r);
+            mostrarAlerta(usuarioActual ? 'appAlert' : 'authAlert', msg, true);
+        });
+        document.addEventListener('keydown', e => { if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'l' && usuarioActual) irASeccion('logs'); });
 
         // ==================== INIT ====================
         (function init() {

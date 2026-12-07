@@ -51,6 +51,19 @@ public class OperacionesService {
         }
     }
 
+    // 3b. Quitar "Me gusta": pasa me_gusta de 1 a 0 (el trigger solo valida el paso a 1)
+    @Transactional(rollbackFor = Exception.class)
+    public void quitarMeGusta(int idUsuario, int idCancion) {
+        try {
+            jdbcTemplate.update(
+                "UPDATE usuarios.usuario_cancion SET me_gusta = 0 WHERE id_usuario = ? AND id_cancion = ? AND me_gusta = 1",
+                idUsuario, idCancion
+            );
+        } catch (DataAccessException ex) {
+            throw new RuntimeException("Error al quitar me gusta (Rollback aplicado): " + ex.getMostSpecificCause().getMessage(), ex);
+        }
+    }
+
     // 4. Crear playlist
     @Transactional(rollbackFor = Exception.class)
     public Integer crearPlaylist(int idUsuario, String nombreLista) {
