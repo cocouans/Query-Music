@@ -199,6 +199,25 @@ public class UsuarioActividadController {
         return jdbcTemplate.queryForList(sql, u1, u2);
     }
 
+        // Favoritos que aún no están en ninguna playlist (EXCEPT)
+    @GetMapping("/actividad/sin-playlist/{idUsuario}")
+    public List<Map<String, Object>> favoritosSinPlaylist(@PathVariable int idUsuario) {
+        String sql = """
+            SELECT c.id_cancion, c.nombre_cancion
+            FROM usuarios.usuario_cancion uc
+            JOIN musica.cancion c ON uc.id_cancion = c.id_cancion
+            WHERE uc.id_usuario = ? AND uc.me_gusta = 1
+            EXCEPT
+            SELECT c.id_cancion, c.nombre_cancion
+            FROM usuarios.playlist_cancion pc
+            JOIN usuarios.playlist p ON pc.id_playlist = p.id_playlist
+            JOIN musica.cancion c    ON pc.id_cancion = c.id_cancion
+            WHERE p.id_usuario = ?
+            ORDER BY nombre_cancion
+            """;
+        return jdbcTemplate.queryForList(sql, idUsuario, idUsuario);
+    }
+
     // Listar playlists de un usuario
     @GetMapping("/playlists/{idUsuario}")
     public List<Map<String, Object>> listarPlaylists(@PathVariable int idUsuario) {

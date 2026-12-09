@@ -1,0 +1,2113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QueryMusic</title>
+    <style>
+        :root {
+            --bg-main: #0e0e11;
+            --bg-sidebar: #141419;
+            --bg-card: #1b1b22;
+            --bg-card-hover: #252530;
+            --bg-input: #23232e;
+            --accent: #1db954;
+            --accent-hover: #1ed760;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --info: #3b82f6;
+            --text-main: #f4f4f6;
+            --text-muted: #9ca3af;
+            --border: #2a2a35;
+            --player-height: 98px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg-main);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ==================== AUTH ==================== */
+        #authView {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: radial-gradient(circle at top right, rgba(29, 185, 84, 0.16), transparent 45%),
+                        radial-gradient(circle at bottom left, rgba(59, 130, 246, 0.12), transparent 45%),
+                        var(--bg-main);
+        }
+
+        .auth-box {
+            width: 100%;
+            max-width: 420px;
+            background: var(--bg-sidebar);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 34px 30px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+        }
+
+        .brand { display: flex; align-items: center; gap: 10px; font-size: 1.45rem; font-weight: 800; letter-spacing: -0.5px; }
+
+        .brand-dot {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--accent), #10b981);
+            display: grid;
+            place-items: center;
+            color: #08120b;
+            font-weight: 900;
+        }
+
+        .auth-subtitle { color: var(--text-muted); font-size: 0.9rem; margin: 8px 0 22px; }
+
+        .auth-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            background: var(--bg-input);
+            padding: 4px;
+            border-radius: 10px;
+            margin-bottom: 22px;
+        }
+
+        .auth-tab {
+            background: transparent;
+            color: var(--text-muted);
+            border: none;
+            padding: 10px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .auth-tab.active { background: var(--accent); color: #07120a; }
+        .form-group { margin-bottom: 14px; }
+        .form-group label { display: block; font-size: 0.82rem; color: var(--text-muted); margin-bottom: 6px; }
+
+        input, select {
+            width: 100%;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 0.92rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input:focus, select:focus { border-color: var(--accent); }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 10px 16px;
+            border-radius: 10px;
+            border: none;
+            font-weight: 700;
+            font-size: 0.88rem;
+            cursor: pointer;
+            transition: 0.18s;
+            white-space: nowrap;
+        }
+
+        .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 8px; }
+        .btn-primary { background: var(--accent); color: #07120a; }
+        .btn-primary:hover { background: var(--accent-hover); transform: translateY(-1px); }
+        .btn-secondary { background: var(--bg-input); color: var(--text-main); border: 1px solid var(--border); }
+        .btn-secondary:hover { background: var(--bg-card-hover); }
+        .btn-secondary.active-toggle { border-color: var(--accent); color: var(--accent); background: rgba(29, 185, 84, 0.14); }
+        .btn-danger { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); }
+        .btn-danger:hover { background: rgba(239, 68, 68, 0.28); }
+        .btn-full { width: 100%; margin-top: 8px; }
+        .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+        /* ==================== ALERTS ==================== */
+        .alert {
+            padding: 12px 15px;
+            border-radius: 10px;
+            font-size: 0.88rem;
+            margin-bottom: 16px;
+            display: none;
+            line-height: 1.4;
+            word-break: break-word;
+        }
+
+        .alert.show { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+        .alert-error { background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.45); color: #fecaca; }
+        .alert-ok { background: rgba(29, 185, 84, 0.16); border: 1px solid rgba(29, 185, 84, 0.45); color: #bbf7d0; }
+        .alert-close { background: none; border: none; color: inherit; cursor: pointer; font-weight: bold; font-size: 1rem; }
+
+        /* ==================== LAYOUT ==================== */
+        #appView { display: none; min-height: 100vh; padding-bottom: var(--player-height); }
+        .app-shell { display: grid; grid-template-columns: 255px 1fr; min-height: calc(100vh - var(--player-height)); }
+
+        .sidebar {
+            background: var(--bg-sidebar);
+            border-right: 1px solid var(--border);
+            padding: 20px 14px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            height: calc(100vh - var(--player-height));
+            overflow-y: auto;
+        }
+
+        .nav-list { margin-top: 20px; display: flex; flex-direction: column; gap: 4px; }
+
+        .nav-item {
+            width: 100%;
+            text-align: left;
+            background: transparent;
+            color: var(--text-muted);
+            border: none;
+            padding: 10px 12px;
+            border-radius: 10px;
+            font-size: 0.89rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: 0.18s;
+        }
+
+        .nav-item:hover { background: var(--bg-card); color: var(--text-main); }
+        .nav-item.active { background: rgba(29, 185, 84, 0.15); color: var(--accent); }
+
+        .tag-mini {
+            font-size: 0.67rem;
+            padding: 2px 6px;
+            border-radius: 6px;
+            background: var(--bg-input);
+            color: var(--text-muted);
+        }
+
+        .user-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-top: 16px; }
+        .user-box-top { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+
+        .avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), var(--info));
+            display: grid;
+            place-items: center;
+            font-weight: 800;
+            color: #09110c;
+            flex-shrink: 0;
+        }
+
+        .user-meta { overflow: hidden; }
+        .user-meta strong { display: block; font-size: 0.88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .user-meta small { color: var(--text-muted); font-size: 0.74rem; display: block; }
+
+        .pro-badge {
+            display: inline-block;
+            font-size: 0.7rem;
+            font-weight: 800;
+            padding: 3px 8px;
+            border-radius: 99px;
+            margin-bottom: 8px;
+        }
+
+        .pro-badge.active { background: rgba(29, 185, 84, 0.2); color: #86efac; border: 1px solid rgba(29, 185, 84, 0.45); }
+        .pro-badge.free { background: rgba(156, 163, 175, 0.14); color: var(--text-muted); border: 1px solid var(--border); }
+
+        /* ==================== CONTENT ==================== */
+        .main-content { padding: 26px 32px; max-width: 1340px; width: 100%; }
+        .section-view { display: none; }
+        .section-view.active { display: block; }
+
+        .section-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .section-header h2 { font-size: 1.5rem; }
+        .section-header p { color: var(--text-muted); font-size: 0.88rem; margin-top: 4px; }
+
+        .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; align-items: center; }
+        .toolbar input, .toolbar select { max-width: 340px; }
+
+        /* ==================== CHIPS DE GÉNEROS ==================== */
+        .chips-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+
+        .chip {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            padding: 6px 13px;
+            border-radius: 99px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.18s;
+        }
+
+        .chip:hover { border-color: var(--accent); color: var(--text-main); }
+        .chip.active { background: var(--accent); border-color: var(--accent); color: #07120a; }
+
+        /* ==================== CARDS ==================== */
+        .songs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 16px; }
+
+        .song-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 13px;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.2s, background 0.2s, border-color 0.2s;
+        }
+
+        .song-card:hover { background: var(--bg-card-hover); transform: translateY(-2px); }
+        .song-card.playing { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(29, 185, 84, 0.35); }
+        .song-card.clickable { cursor: pointer; }
+
+        .cover-wrap {
+            position: relative;
+            aspect-ratio: 1 / 1;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #121218;
+            margin-bottom: 11px;
+        }
+
+        .cover-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+        .play-fab {
+            position: absolute;
+            right: 10px;
+            bottom: 10px;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            border: none;
+            background: var(--accent);
+            color: #06120a;
+            font-size: 1.05rem;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+            transition: transform 0.15s;
+        }
+
+        .play-fab:hover { transform: scale(1.08); background: var(--accent-hover); }
+
+        .song-title { font-weight: 700; font-size: 0.94rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .song-artist { color: var(--text-muted); font-size: 0.81rem; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        .song-footer {
+            margin-top: 11px;
+            padding-top: 9px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+
+        .like-btn, .add-pl-btn {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            padding: 5px 9px;
+            border-radius: 99px;
+            font-size: 0.77rem;
+            cursor: pointer;
+            transition: 0.18s;
+        }
+
+        .like-btn:hover { border-color: #f43f5e; color: #fda4af; }
+        .like-btn.liked { background: rgba(244, 63, 94, 0.18); border-color: #f43f5e; color: #fb7185; font-weight: 700; }
+        .add-pl-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+        /* ==================== LIST ROWS ==================== */
+        .track-list { display: flex; flex-direction: column; gap: 9px; }
+
+        .track-row {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .track-row:hover { background: var(--bg-card-hover); }
+        .track-row.playing { border-color: var(--accent); }
+        .track-row-left { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
+        .track-order { width: 28px; text-align: center; color: var(--text-muted); font-weight: 800; font-size: 0.86rem; flex-shrink: 0; }
+        .track-thumb { width: 46px; height: 46px; border-radius: 8px; object-fit: cover; background: #121218; flex-shrink: 0; }
+        .track-info { min-width: 0; }
+        .track-info strong { display: block; font-size: 0.92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .track-info small { color: var(--text-muted); font-size: 0.79rem; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .track-row-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; flex-wrap: wrap; }
+        .time-pill { font-size: 0.76rem; color: var(--text-muted); white-space: nowrap; }
+
+        /* ==================== PANELS / TABLES / TABS ==================== */
+        .panel-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 18px; }
+
+        .playlist-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 12px;
+            transition: border-color 0.2s;
+        }
+
+        .playlist-card.selected { border-color: var(--accent); background: var(--bg-card-hover); }
+
+        .sub-tabs { display: flex; gap: 8px; margin-bottom: 18px; }
+        .sub-tab { background: var(--bg-card); color: var(--text-muted); border: 1px solid var(--border); padding: 9px 16px; border-radius: 10px; font-weight: 700; cursor: pointer; }
+        .sub-tab.active { background: var(--accent); color: #07120a; border-color: var(--accent); }
+
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 18px; }
+        .stat-box { background: var(--bg-sidebar); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+        .stat-box small { color: var(--text-muted); font-size: 0.78rem; display: block; margin-bottom: 4px; }
+        .stat-box strong { font-size: 1.05rem; }
+
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+        th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+        th { color: var(--text-muted); font-weight: 700; font-size: 0.76rem; text-transform: uppercase; }
+
+        .badge { display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 3px 9px; border-radius: 99px; margin-bottom: 6px; }
+        .badge-Artista { background: rgba(59, 130, 246, 0.2); color: #93c5fd; }
+        .badge-Album { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+        .badge-Cancion { background: rgba(29, 185, 84, 0.2); color: #86efac; }
+        .badge-danger { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+
+        .log-list { display: flex; flex-direction: column; gap: 10px; font-family: Consolas, monospace; font-size: 0.82rem; }
+        .log-item { background: #101016; border-left: 4px solid var(--accent); padding: 10px 14px; border-radius: 8px; }
+        .log-item.err { border-left-color: var(--danger); }
+        .log-item small { color: var(--text-muted); display: block; margin-bottom: 4px; }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.72);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 200;
+        }
+
+        .modal-backdrop.open { display: flex; }
+        .modal-box { width: 100%; max-width: 420px; background: var(--bg-sidebar); border: 1px solid var(--border); border-radius: 16px; padding: 22px; }
+        .modal-list { display: flex; flex-direction: column; gap: 8px; margin: 16px 0; max-height: 260px; overflow-y: auto; }
+
+        /* ==================== PLAYER BAR ==================== */
+        .player-bar {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: var(--player-height);
+            background: rgba(16, 16, 22, 0.97);
+            backdrop-filter: blur(12px);
+            border-top: 1px solid var(--border);
+            padding: 10px 22px;
+            display: grid;
+            grid-template-columns: 280px 1fr 250px;
+            align-items: center;
+            gap: 18px;
+            z-index: 100;
+        }
+
+        .player-track { display: flex; align-items: center; gap: 12px; overflow: hidden; }
+        .player-track img { width: 56px; height: 56px; border-radius: 8px; object-fit: cover; background: var(--bg-card); flex-shrink: 0; }
+        .player-track-info { overflow: hidden; }
+        .player-track-info strong { display: block; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .player-track-info small { color: var(--text-muted); font-size: 0.76rem; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        .queue-pill { font-size: 0.7rem; color: var(--accent); margin-top: 2px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        .player-center { display: flex; align-items: center; gap: 8px; }
+        .player-center audio { width: 100%; height: 38px; filter: invert(0.92) hue-rotate(180deg); }
+        .player-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+
+        .status-chip {
+            font-size: 0.72rem;
+            color: var(--accent);
+            background: rgba(29, 185, 84, 0.12);
+            padding: 5px 9px;
+            border-radius: 99px;
+            white-space: nowrap;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 34px 20px;
+            background: var(--bg-card);
+            border: 1px dashed var(--border);
+            border-radius: 14px;
+        }
+
+        @media (max-width: 960px) {
+            .app-shell { grid-template-columns: 1fr; }
+            .sidebar { height: auto; position: static; border-right: none; border-bottom: 1px solid var(--border); }
+            .player-bar { grid-template-columns: 1fr; height: auto; padding: 12px; gap: 8px; }
+            #appView { padding-bottom: 185px; }
+            .player-actions { justify-content: flex-start; }
+        }
+    .row-scroll{display:grid;grid-auto-flow:column;grid-auto-columns:172px;gap:16px;overflow-x:auto;padding:4px 2px 12px;margin-bottom:8px}
+    </style>
+</head>
+<body>
+
+    <!-- ==================== LOGIN / REGISTRO ==================== -->
+    <div id="authView">
+        <div class="auth-box">
+            <div class="brand">
+                <div class="brand-dot">Q</div>
+                <span>QueryMusic</span>
+            </div>
+            <p class="auth-subtitle">Tu música y tus playlists, en un solo lugar.</p>
+
+            <div class="auth-tabs">
+                <button class="auth-tab active" id="tabLogin" onclick="cambiarTabAuth('login')">Iniciar Sesión</button>
+                <button class="auth-tab" id="tabRegistro" onclick="cambiarTabAuth('registro')">Registrarse</button>
+            </div>
+
+            <div id="authAlert" class="alert">
+                <span id="authAlertText"></span>
+                <button class="alert-close" onclick="ocultarAlerta('authAlert')">×</button>
+            </div>
+
+            <form id="formLogin" onsubmit="hacerLogin(event)">
+                <div class="form-group">
+                    <label>Correo electrónico</label>
+                    <input type="email" id="loginCorreo" required placeholder="ejemplo@correo.com">
+                </div>
+                <div class="form-group">
+                    <label>Contraseña</label>
+                    <input type="password" id="loginPass" required placeholder="••••••••">
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">Entrar a QueryMusic</button>
+            </form>
+
+            <form id="formRegistro" style="display: none;" onsubmit="hacerRegistro(event)">
+                <div class="form-group">
+                    <label>Nombre de usuario</label>
+                    <input type="text" id="regNombre" required placeholder="Tu nombre">
+                </div>
+                <div class="form-group">
+                    <label>Correo electrónico</label>
+                    <input type="email" id="regCorreo" required placeholder="ejemplo@correo.com">
+                </div>
+                <div class="form-group">
+                    <label>Contraseña</label>
+                    <input type="password" id="regPass" required placeholder="Crea una contraseña">
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">Crear cuenta y entrar</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== APP PRINCIPAL ==================== -->
+    <div id="appView">
+        <div class="app-shell">
+            <aside class="sidebar">
+                <div>
+                    <div class="brand">
+                        <div class="brand-dot">Q</div>
+                        <span>QueryMusic</span>
+                    </div>
+
+                    <nav class="nav-list">
+                        <button class="nav-item active" data-sec="catalogo" onclick="irASeccion('catalogo')">
+                            <span>Inicio</span>
+                            <span class="tag-mini" id="countCanciones">0</span>
+                        </button>
+                        <button class="nav-item" data-sec="albumes" onclick="irASeccion('albumes')">
+                            <span>Explorar Álbumes</span>
+                            <span class="tag-mini" id="countAlbumes">0</span>
+                        </button>
+                        <button class="nav-item" data-sec="top" onclick="irASeccion('top')">
+                            <span>Top canciones</span>
+                        </button>
+                        <button class="nav-item" data-sec="buscar" onclick="irASeccion('buscar')">
+                            <span>Buscar</span>
+                        </button>
+                        <button class="nav-item" data-sec="playlists" onclick="irASeccion('playlists')">
+                            <span>Mis Playlists</span>
+                            <span class="tag-mini" id="countPlaylists">0</span>
+                        </button>
+                        <button class="nav-item" data-sec="actividad" onclick="irASeccion('actividad')">
+                            <span>Favoritos / Historial</span>
+                            <span class="tag-mini" id="countHistorial">0</span>
+                        </button>
+                        <button class="nav-item" data-sec="match" onclick="irASeccion('match')">
+                            <span>Match musical</span>
+                        </button>
+                        <button class="nav-item" data-sec="suscripcion" onclick="irASeccion('suscripcion')">
+                            <span>Mi plan</span>
+                        </button>
+                        <button class="nav-item" data-sec="importar" onclick="irASeccion('importar')">
+                            <span>Agregar música</span>
+                        </button>
+                    </nav>
+                </div>
+
+                <div class="user-box">
+                    <span id="sidebarProBadge" class="pro-badge free">Plan Gratuito</span>
+                    <div class="user-box-top">
+                        <div class="avatar" id="userAvatar">U</div>
+                        <div class="user-meta">
+                            <strong id="userNameDisplay">Usuario</strong>
+                            <small id="userIdDisplay">ID: --</small>
+                        </div>
+                    </div>
+                    <button class="btn btn-danger btn-full" onclick="cerrarSesion()">Cerrar Sesión</button>
+                </div>
+            </aside>
+
+            <main class="main-content">
+                <div id="appAlert" class="alert">
+                    <span id="appAlertText"></span>
+                    <button class="alert-close" onclick="ocultarAlerta('appAlert')">×</button>
+                </div>
+
+                <!-- 1. CATÁLOGO + FILTRO POR GÉNERO (fn_catalogo_por_genero) -->
+                <section id="sec-catalogo" class="section-view active">
+                    <div class="section-header">
+                        <div>
+                            <h2>Descubre</h2>
+                            <p>Álbumes al azar y canciones por género.</p>
+                        </div>
+                        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                            <button class="btn btn-primary" onclick="reproducirCatalogoVisible()">▶ Reproducir lista</button>
+                            <button class="btn btn-secondary" onclick="cargarCatalogoYGeneros()">Actualizar</button>
+                        </div>
+                    </div>
+
+                    <div class="section-header" style="margin-bottom:12px"><div><h3>Álbumes para ti</h3></div><button class="btn btn-secondary btn-sm" onclick="cargarAlbumesAleatorios()">🔀 Mezclar</button></div>
+                    <div id="albumesAleatorios" class="row-scroll"></div>
+                    <h3 style="margin:22px 0 12px">Canciones</h3>
+                    <div id="generosChips" class="chips-row"></div>
+
+                    <div class="toolbar">
+                        <input id="filtroLocal" placeholder="Filtrar en pantalla por canción, artista o álbum..." oninput="filtrarCatalogoLocal()">
+                    </div>
+
+                    <div id="catalogoGrid" class="songs-grid"></div>
+                </section>
+
+                <!-- 2. EXPLORAR ÁLBUMES Y ARTISTAS -->
+                <section id="sec-albumes" class="section-view">
+                    <div class="section-header">
+                        <div>
+                            <h2>Explorar Álbumes</h2>
+                            <p>Todos los álbumes disponibles. Ábrelos para escucharlos completos.</p>
+                        </div>
+                        <button class="btn btn-secondary" onclick="cargarAlbumes()">Actualizar</button>
+                    </div>
+
+                    <!-- Panel de detalle de Álbum / Artista seleccionado -->
+                    <div id="coleccionDetallePanel" class="panel-card" style="display: none;">
+                        <div class="section-header" style="margin-bottom: 14px;">
+                            <div style="display: flex; align-items: center; gap: 14px;">
+                                <img id="colDetalleCover" class="track-thumb" style="width: 68px; height: 68px;" src="" alt="Portada">
+                                <div>
+                                    <span class="badge badge-Album" id="colDetalleBadge">Álbum</span>
+                                    <h3 id="colDetalleTitulo">--</h3>
+                                    <small id="colDetalleSub" style="color: var(--text-muted);"></small>
+                                </div>
+                            </div>
+                            <div style="display: flex; gap: 8px;">
+                                <button class="btn btn-primary" onclick="reproducirColeccionDetalle(false)">▶ Reproducir todo</button>
+                                <button class="btn btn-secondary" onclick="reproducirColeccionDetalle(true)">🔀 Aleatorio</button>
+                                <button class="btn btn-secondary" onclick="document.getElementById('coleccionDetallePanel').style.display='none'">Cerrar</button>
+                            </div>
+                        </div>
+                        <div id="colDetalleTracks" class="track-list"></div>
+                    </div>
+
+                    <div id="albumesGrid" class="songs-grid"></div>
+                </section>
+
+                <!-- 3. TOP RANKING (fn_top_canciones_me_gusta) -->
+                <section id="sec-top" class="section-view">
+                    <div class="section-header">
+                        <div>
+                            <h2>Top Canciones Más Gustadas</h2>
+                            <p>Las canciones que más les gustan a todos.</p>
+                        </div>
+                        <div style="display: flex; gap: 8px; align-items: center;">
+                            <select id="selectTopLimite" style="width: auto;" onchange="cargarTopCanciones()">
+                                <option value="5">Top 5</option>
+                                <option value="10" selected>Top 10</option>
+                                <option value="20">Top 20</option>
+                            </select>
+                            <button class="btn btn-primary" onclick="reproducirTop()">▶ Reproducir Top</button>
+                        </div>
+                    </div>
+
+                    <div id="topList" class="track-list"></div>
+                </section>
+
+                <!-- 4. BUSCADOR UNION -->
+                <section id="sec-buscar" class="section-view">
+                    <div class="section-header">
+                        <div>
+                            <h2>Buscar</h2>
+                            <p>Busca Artistas, Álbumes y Canciones. Haz clic en un Artista o Álbum para ver y reproducir sus canciones.</p>
+                        </div>
+                    </div>
+
+                    <div class="toolbar">
+                        <input id="inputBuscar" placeholder="Escribe un nombre (ej. KiiiKiii, NewJeans, Love)..." onkeydown="if(event.key==='Enter') buscarUnion()">
+                        <button class="btn btn-primary" onclick="buscarUnion()">Buscar</button>
+                    </div>
+
+                    <div id="resultadosUnion" class="songs-grid"></div>
+                </section>
+
+                <!-- 5. PLAYLISTS (CREAR, EDITAR, REORDENAR, REPRODUCIR COMPLETA) -->
+                <section id="sec-playlists" class="section-view">
+                    <div class="section-header">
+                        <div>
+                            <h2>Mis Playlists</h2>
+                            <p>Crea listas, reordénalas y reprodúcelas completas.</p>
+                        </div>
+                        <button class="btn btn-secondary" onclick="cargarPlaylists()">Recargar</button>
+                    </div>
+
+                    <div class="panel-card">
+                        <h4 style="margin-bottom: 10px;">Crear nueva playlist</h4>
+                        <div class="toolbar" style="margin-bottom: 0;">
+                            <input id="inputNuevaPlaylist" placeholder="Nombre de la nueva playlist (ej. Para programar)" onkeydown="if(event.key==='Enter') crearPlaylist()">
+                            <button class="btn btn-primary" onclick="crearPlaylist()">+ Crear Playlist</button>
+                        </div>
+                    </div>
+
+                    <div id="playlistsGrid" class="songs-grid" style="margin-bottom: 22px;"></div>
+
+                    <!-- Editor de playlist seleccionada -->
+                    <div id="playlistDetallePanel" class="panel-card" style="display: none;">
+                        <div class="section-header" style="margin-bottom: 14px;">
+                            <div>
+                                <span class="badge badge-Cancion" id="editPlBadge">Playlist #--</span>
+                                <h3 id="editPlTitulo">Editando Playlist</h3>
+                            </div>
+                            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                                <button class="btn btn-primary" onclick="reproducirPlaylistActiva(false)">▶ Reproducir Playlist</button>
+                                <button class="btn btn-secondary" onclick="reproducirPlaylistActiva(true)">🔀 Aleatorio</button>
+                                <button class="btn btn-danger btn-sm" onclick="eliminarPlaylistActiva()">Eliminar</button>
+                            </div>
+                        </div>
+
+                        <div class="toolbar">
+                            <input id="inputRenombrarPl" placeholder="Nuevo nombre de la playlist">
+                            <button class="btn btn-secondary" onclick="renombrarPlaylistActiva()">Guardar nombre</button>
+                        </div>
+
+                        <div class="toolbar">
+                            <select id="selectCancionParaPl"></select>
+                            <button class="btn btn-primary" onclick="agregarCancionDesdeSelect()">+ Agregar</button>
+                        </div>
+
+                        <h4 style="margin: 14px 0 10px;">Canciones en esta playlist (en orden de reproducción)</h4>
+                        <div id="playlistCancionesList" class="track-list"></div>
+                    </div>
+                </section>
+
+                <!-- 6. FAVORITOS E HISTORIAL -->
+                <section id="sec-actividad" class="section-view">
+                    <div class="section-header">
+                        <div>
+                            <h2>Mis Favoritos e Historial</h2>
+                            <p>Tus canciones con ♥ y todo lo que has escuchado.</p>
+                        </div>
+                        <button class="btn btn-secondary" onclick="cargarActividadCompleta()">Actualizar</button>
+                    </div>
+
+                    <div class="sub-tabs">
+                        <button class="sub-tab active" id="tabFavs" onclick="cambiarTabActividad('favoritos')">♥ Mis Favoritos (<span id="countFavs">0</span>)</button>
+                        <button class="sub-tab" id="tabHist" onclick="cambiarTabActividad('historial')">🕒 Historial de Reproducciones</button>
+                    </div>
+
+                    <div id="vistaFavoritos">
+                        <div style="margin-bottom: 14px; display: flex; gap: 8px;">
+                            <button class="btn btn-primary" onclick="reproducirFavoritos(false)">▶ Reproducir Favoritos</button>
+                            <button class="btn btn-secondary" onclick="reproducirFavoritos(true)">🔀 Aleatorio</button>
+                        </div>
+                        <div id="favoritosList" class="track-list"></div>
+                    </div>
+
+                    <div id="vistaHistorial" style="display: none;">
+                        <div id="historialList" class="track-list"></div>
+                    </div>
+                </section>
+
+                <!-- 7. MATCH MUSICAL -->
+                <section id="sec-match" class="section-view">
+                    <div class="section-header">
+                        <div>
+                            <h2>Match musical</h2>
+                            <p>Compara tus canciones con "Me gusta" frente a cualquier otro usuario registrado.</p>
+                        </div>
+                        <button class="btn btn-primary" id="btnPlayMatch" style="display: none;" onclick="reproducirMatch()">▶ Reproducir Match</button>
+                    </div>
+
+                    <div class="panel-card">
+                        <div class="toolbar" style="margin-bottom: 0;">
+                            <span>Tu ID: <strong id="matchMiId">--</strong></span>
+                            <select id="selectMatchUsuario" style="max-width: 280px;"></select>
+                            <button class="btn btn-primary" onclick="consultarMatch()">Calcular Match</button>
+                        </div>
+                    </div>
+
+                    <div id="matchGrid" class="songs-grid"></div>
+                </section>
+
+                <!-- 8. SUSCRIPCIÓN Y AUDITORÍA EN VIVO -->
+                <section id="sec-suscripcion" class="section-view">
+                    <div class="section-header"><div><h2>Mi plan</h2><p>Gestiona tu suscripción a QueryMusic.</p></div></div>
+                    <div class="stats-grid">
+                        <div class="stat-box"><small>Estado</small><strong id="subStatActiva">--</strong></div>
+                        <div class="stat-box"><small>Próxima fecha de inicio</small><strong id="subStatProxima">--</strong></div>
+                        <div class="stat-box"><small>Suscripciones</small><strong id="subStatTotal">0</strong></div>
+                    </div>
+                    <div class="panel-card">
+                        <h4 style="margin-bottom:10px">Plan Mensual Estándar — $79.00</h4>
+                        <select id="selectEstadoPago" style="display:none"></select>
+                        <input id="inputDescSuscripcion" type="hidden" value="Plan Mensual Estándar">
+                        <button class="btn btn-primary" onclick="activarSuscripcionForm()">Activar plan</button>
+                        <div id="resultadoTxBox" style="display:none;margin-top:10px;background:#101016;padding:12px;border-radius:10px"><pre id="resultadoTxTexto" style="white-space:pre-wrap;font-size:.84rem"></pre></div>
+                    </div>
+                    <div class="panel-card"><h4 style="margin-bottom:12px">Mis suscripciones</h4><div id="suscripcionesTableWrap" class="table-wrap"></div></div>
+                </section>
+
+                <!-- 9. IMPORTADOR ITUNES -->
+                <section id="sec-importar" class="section-view">
+                    <div class="section-header">
+                        <div>
+                            <h2>Agregar música</h2>
+                            <p>Busca un artista y agrega su discografía, portadas y previews al catálogo.</p>
+                        </div>
+                    </div>
+
+                    <div class="panel-card">
+                        <div class="toolbar" style="margin-bottom: 0;">
+                            <input id="inputArtistaImport" placeholder="Nombre del artista (ej. NewJeans, Daft Punk, Luis Miguel)">
+                            <input type="number" id="inputLimiteImport" value="15" min="1" max="50" style="max-width: 120px;">
+                            <button id="btnImportar" class="btn btn-primary" onclick="importarArtista()">Agregar al catálogo</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 10. MONITOR DE BD -->
+                <section id="sec-logs" class="section-view">
+                    <div class="section-header">
+                        <div>
+                            <h2>Monitor de Operaciones y Errores de BD</h2>
+                            <p>Historial en vivo de llamadas REST y excepciones capturadas de PostgreSQL.</p>
+                        </div>
+                        <div style="display:flex;gap:8px"><button class="btn btn-danger" onclick="activarSuscripcion(999,'Prueba Rollback')">Probar rollback</button><button class="btn btn-secondary" onclick="limpiarLogs()">Limpiar historial</button></div>
+                    </div>
+
+                    <span id="countLogs" style="display:none">0</span>
+                    <div id="logsContainer" class="log-list">
+                        <div class="empty-state">Aún no hay operaciones registradas en esta sesión.</div>
+                    </div>
+                </section>
+            </main>
+        </div>
+
+        <!-- ==================== MODAL AGREGAR A PLAYLIST ==================== -->
+        <div id="modalPlaylist" class="modal-backdrop" onclick="if(event.target===this) cerrarModalPlaylist()">
+            <div class="modal-box">
+                <h3 style="margin-bottom: 6px;">Agregar a una playlist</h3>
+                <p id="modalCancionNombre" style="color: var(--text-muted); font-size: 0.88rem;"></p>
+                <div id="modalPlaylistsList" class="modal-list"></div>
+                <button class="btn btn-secondary btn-full" onclick="cerrarModalPlaylist()">Cerrar</button>
+            </div>
+        </div>
+
+        <!-- ==================== REPRODUCTOR FIJO CON COLA ==================== -->
+        <footer class="player-bar">
+            <div class="player-track">
+                <img id="playerCover" src="" alt="Portada">
+                <div class="player-track-info">
+                    <strong id="playerTitle">Selecciona una canción</strong>
+                    <small id="playerArtist">Catálogo de QueryMusic</small>
+                    <span id="playerQueueInfo" class="queue-pill">Cola vacía</span>
+                </div>
+            </div>
+
+            <div class="player-center">
+                <button id="btnShuffle" class="btn btn-secondary btn-sm" onclick="toggleShuffle()" title="Modo Aleatorio">🔀</button>
+                <button class="btn btn-secondary btn-sm" onclick="cancionAnterior()" title="Anterior">⏮</button>
+                <audio id="audioPlayer" controls></audio>
+                <button class="btn btn-secondary btn-sm" onclick="cancionSiguiente()" title="Siguiente">⏭</button>
+            </div>
+
+            <div class="player-actions">
+                <span id="playStatusChip" class="status-chip" style="display: none;">En tu historial</span>
+                <button id="playerLikeBtn" class="like-btn" onclick="toggleLikeActual()" disabled>♡ Me gusta</button>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        const DEFAULT_COVER = "data:image/svg+xml;utf8," + encodeURIComponent(
+            `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300">
+                <rect width="300" height="300" fill="#1b1b22"/>
+                <circle cx="150" cy="150" r="70" fill="#1db954" opacity="0.2"/>
+                <text x="50%" y="54%" text-anchor="middle" fill="#1db954" font-family="sans-serif" font-size="64" font-weight="bold">♪</text>
+            </svg>`
+        );
+
+        let usuarioActual = null;
+        let cancionesCache = [];
+        let cancionesVisibles = [];
+        let generosCache = [];
+        let generoActivoId = null;
+        let albumesCache = [];
+        let coleccionDetalleTracks = [];
+        let coleccionDetalleNombre = "";
+        let topCache = [];
+        let resultadosBusquedaCache = [];
+        let playlistsCache = [];
+        let playlistActiva = null;
+        let playlistCancionesCache = [];
+        let favoritosCache = [];
+        let historialCache = [];
+        let matchCache = [];
+        let cancionParaModal = null;
+        let listaCatalogoRender = [];
+        let limiteCatalogo = 60;
+
+        // Estado de la Cola de Reproducción
+        let colaReproduccion = [];
+        let indiceCola = -1;
+        let nombreCola = "Catálogo";
+        let modoAleatorio = false;
+        let idCancionActual = null;
+
+        let likesSesion = new Set();
+        let logs = [];
+
+        // ==================== UTILIDADES ====================
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return "";
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        function escJs(str) {
+            return escapeHtml(str).replace(/'/g, "\\'");
+        }
+
+        function formatDuracion(seg) {
+            if (!seg || isNaN(seg)) return "--:--";
+            const m = Math.floor(seg / 60);
+            const s = Math.floor(seg % 60).toString().padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        function formatFecha(iso) {
+            if (!iso) return "--";
+            const d = new Date(iso);
+            if (isNaN(d.getTime())) return String(iso);
+            return d.toLocaleString('es-MX', { dateStyle: 'short', timeStyle: 'short' });
+        }
+
+        function mostrarAlerta(idBox, mensaje, esError = false) {
+            const box = document.getElementById(idBox);
+            const text = document.getElementById(idBox + "Text");
+            box.className = `alert show ${esError ? 'alert-error' : 'alert-ok'}`;
+            text.textContent = mensaje;
+            clearTimeout(box._t);
+            box._t = setTimeout(() => box.classList.remove('show'), esError ? 9000 : 4500);
+        }
+
+        function ocultarAlerta(idBox) {
+            document.getElementById(idBox).classList.remove('show');
+        }
+
+        function registrarLog(endpoint, ok, detalle) {
+            const hora = new Date().toLocaleTimeString();
+            logs.unshift({ hora, endpoint, ok, detalle });
+            document.getElementById('countLogs').textContent = logs.length;
+            renderLogs();
+        }
+
+        function renderLogs() {
+            const cont = document.getElementById('logsContainer');
+            if (logs.length === 0) {
+                cont.innerHTML = `<div class="empty-state">Aún no hay operaciones registradas en esta sesión.</div>`;
+                return;
+            }
+            cont.innerHTML = logs.map(l => `
+                <div class="log-item ${l.ok ? '' : 'err'}">
+                    <small>[${l.hora}] ${escapeHtml(l.endpoint)} — ${l.ok ? 'OK' : 'ERROR / ROLLBACK'}</small>
+                    <div>${escapeHtml(l.detalle)}</div>
+                </div>
+            `).join('');
+        }
+
+        function limpiarLogs() {
+            logs = [];
+            document.getElementById('countLogs').textContent = '0';
+            renderLogs();
+        }
+
+        async function parseResponse(res) {
+            const text = await res.text();
+            try { return JSON.parse(text); }
+            catch { return { error: text || `Error HTTP ${res.status}` }; }
+        }
+
+        // ==================== AUTENTICACIÓN ====================
+        function cambiarTabAuth(tab) {
+            ocultarAlerta('authAlert');
+            const esLogin = tab === 'login';
+            document.getElementById('tabLogin').classList.toggle('active', esLogin);
+            document.getElementById('tabRegistro').classList.toggle('active', !esLogin);
+            document.getElementById('formLogin').style.display = esLogin ? 'block' : 'none';
+            document.getElementById('formRegistro').style.display = esLogin ? 'none' : 'block';
+        }
+
+        async function hacerLogin(e) {
+            e.preventDefault();
+            const correo = document.getElementById('loginCorreo').value.trim();
+            const contrasena = document.getElementById('loginPass').value;
+
+            const res = await fetch('/api/usuarios/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ correo, contrasena })
+            });
+            const data = await parseResponse(res);
+
+            if (!res.ok) {
+                mostrarAlerta('authAlert', data.error || 'No se pudo iniciar sesión', true);
+                registrarLog('POST /api/usuarios/login', false, data.error || 'Credenciales inválidas');
+                return;
+            }
+
+            iniciarAppConUsuario({
+                id_usuario: data.id_usuario,
+                nombre_usuario: data.nombre_usuario || correo,
+                correo: data.correo || correo
+            });
+            registrarLog('POST /api/usuarios/login', true, `Sesión iniciada ID ${data.id_usuario}`);
+        }
+
+        async function hacerRegistro(e) {
+            e.preventDefault();
+            const nombre = document.getElementById('regNombre').value.trim();
+            const correo = document.getElementById('regCorreo').value.trim();
+            const contrasena = document.getElementById('regPass').value;
+
+            const res = await fetch('/api/usuarios/registrar', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ nombre, correo, contrasena })
+            });
+            const data = await parseResponse(res);
+
+            if (!res.ok) {
+                mostrarAlerta('authAlert', data.error || 'Error al registrar usuario', true);
+                registrarLog('POST /api/usuarios/registrar', false, data.error || 'Error de BD');
+                return;
+            }
+
+            iniciarAppConUsuario({ id_usuario: data.id_usuario, nombre_usuario: nombre, correo });
+            mostrarAlerta('appAlert', `${data.mensaje} (ID: ${data.id_usuario}). Creamos tu playlist "Mis Favoritas".`);
+            registrarLog('POST /api/usuarios/registrar', true, `Usuario creado ID ${data.id_usuario}`);
+        }
+
+        async function iniciarAppConUsuario(user) {
+            usuarioActual = user;
+            localStorage.setItem('qm_user', JSON.stringify(user));
+
+            document.getElementById('authView').style.display = 'none';
+            document.getElementById('appView').style.display = 'block';
+            document.getElementById('playerCover').src = DEFAULT_COVER;
+
+            document.getElementById('userNameDisplay').textContent = user.nombre_usuario;
+            document.getElementById('userIdDisplay').textContent = `ID: ${user.id_usuario} · ${user.correo}`;
+            document.getElementById('userAvatar').textContent = (user.nombre_usuario || 'U')[0].toUpperCase();
+            document.getElementById('matchMiId').textContent = user.id_usuario;
+
+            irASeccion('catalogo');
+            await Promise.all([
+                cargarActividadCompleta(),
+                cargarCatalogoYGeneros(),
+                cargarPlaylists(),
+                cargarResumenSuscripcion(),
+                cargarUsuariosParaMatch()
+            ]);
+        }
+
+        function cerrarSesion() {
+            localStorage.removeItem('qm_user');
+            usuarioActual = null;
+            playlistActiva = null;
+            colaReproduccion = [];
+            indiceCola = -1;
+            idCancionActual = null;
+            likesSesion.clear();
+            const audio = document.getElementById('audioPlayer');
+            audio.pause();
+            audio.src = '';
+            document.getElementById('appView').style.display = 'none';
+            document.getElementById('authView').style.display = 'flex';
+            ocultarAlerta('authAlert');
+        }
+
+        // ==================== NAVEGACIÓN ====================
+        function irASeccion(nombre) {
+            document.querySelectorAll('.section-view').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+            document.getElementById(`sec-${nombre}`).classList.add('active');
+            const btn = document.querySelector(`.nav-item[data-sec="${nombre}"]`);
+            if (btn) btn.classList.add('active');
+
+            if (nombre === 'albumes') cargarAlbumes();
+            if (nombre === 'top') cargarTopCanciones();
+            if (nombre === 'playlists') cargarPlaylists();
+            if (nombre === 'actividad') cargarActividadCompleta();
+            if (nombre === 'match') cargarUsuariosParaMatch();
+            if (nombre === 'suscripcion') cargarResumenSuscripcion();
+        }
+
+        // ==================== MOTOR DE COLA Y REPRODUCTOR ====================
+        async function reproducirCola(lista, startIndex = 0, titulo = 'Catálogo', shuffleStart = false) {
+            if (!Array.isArray(lista) || lista.length === 0) {
+                mostrarAlerta('appAlert', 'No hay canciones disponibles en esta lista.', true);
+                return;
+            }
+            colaReproduccion = [...lista];
+            nombreCola = titulo;
+
+            if (shuffleStart) {
+                modoAleatorio = true;
+                document.getElementById('btnShuffle').classList.add('active-toggle');
+                indiceCola = Math.floor(Math.random() * colaReproduccion.length);
+            } else {
+                indiceCola = Math.max(0, Math.min(startIndex, colaReproduccion.length - 1));
+            }
+            await reproducirActualDeCola();
+        }
+
+        async function reproducirActualDeCola() {
+            if (indiceCola < 0 || indiceCola >= colaReproduccion.length) return;
+            const c = colaReproduccion[indiceCola];
+            idCancionActual = c.id_cancion;
+
+            const audio = document.getElementById('audioPlayer');
+            document.getElementById('playerCover').src = c.url_portada || DEFAULT_COVER;
+            document.getElementById('playerTitle').textContent = c.nombre_cancion;
+            document.getElementById('playerArtist').textContent = c.subtitulo || `${c.nombre_artista || ''} — ${c.nombre_album || ''}`;
+            document.getElementById('playerQueueInfo').textContent = `Cola: ${nombreCola} (${indiceCola + 1}/${colaReproduccion.length})${modoAleatorio ? ' · 🔀' : ''}`;
+
+            const likeBtn = document.getElementById('playerLikeBtn');
+            likeBtn.disabled = false;
+            actualizarBotonLikePlayer(c.id_cancion);
+
+            if (!c.url_archivo) {
+                mostrarAlerta('appAlert', 'Esta canción no tiene vista previa disponible.', true);
+            } else {
+                audio.src = c.url_archivo;
+                audio.play().catch(() => {});
+            }
+
+            refrescarResaltadoReproduccion();
+
+           await guardarInteraccionBD(c.id_cancion, 0, true);
+        }
+
+        function refrescarResaltadoReproduccion() {
+            renderCatalogo(listaCatalogoRender);
+            if (playlistActiva && playlistCancionesCache.length > 0) renderCancionesPlaylist();
+            if (coleccionDetalleTracks.length > 0) renderColeccionDetalleTracks();
+        }
+
+        function toggleShuffle() {
+            modoAleatorio = !modoAleatorio;
+            document.getElementById('btnShuffle').classList.toggle('active-toggle', modoAleatorio);
+            if (colaReproduccion.length > 0) {
+                document.getElementById('playerQueueInfo').textContent = `Cola: ${nombreCola} (${indiceCola + 1}/${colaReproduccion.length})${modoAleatorio ? ' · 🔀' : ''}`;
+            }
+        }
+
+        function cancionSiguiente() {
+            if (colaReproduccion.length === 0) return;
+            if (modoAleatorio && colaReproduccion.length > 1) {
+                let rnd = indiceCola;
+                while (rnd === indiceCola) rnd = Math.floor(Math.random() * colaReproduccion.length);
+                indiceCola = rnd;
+            } else {
+                indiceCola = (indiceCola + 1) % colaReproduccion.length;
+            }
+            reproducirActualDeCola();
+        }
+
+        function cancionAnterior() {
+            if (colaReproduccion.length === 0) return;
+            const au = document.getElementById('audioPlayer');
+            if (au.currentTime > 3) { au.currentTime = 0; return; }
+            indiceCola = (indiceCola - 1 + colaReproduccion.length) % colaReproduccion.length;
+            reproducirActualDeCola();
+        }
+
+        document.getElementById('audioPlayer').addEventListener('ended', () => cancionSiguiente());
+
+        function actualizarBotonLikePlayer(idCancion) {
+            const btn = document.getElementById('playerLikeBtn');
+            const liked = likesSesion.has(idCancion);
+            btn.className = `like-btn ${liked ? 'liked' : ''}`;
+            btn.textContent = liked ? '♥ Me gusta' : '♡ Me gusta';
+        }
+
+        async function toggleLike(idCancion) {
+            const nuevoEstado = likesSesion.has(idCancion) ? 0 : 1;
+            const ok = await guardarInteraccionBD(idCancion, nuevoEstado, false);
+            if (ok) {
+                if (nuevoEstado === 1) likesSesion.add(idCancion);
+                else likesSesion.delete(idCancion);
+
+                renderCatalogo(listaCatalogoRender);
+                if (resultadosBusquedaCache.length > 0) renderResultadosBusqueda();
+                if (idCancionActual === idCancion) actualizarBotonLikePlayer(idCancion);
+            }
+        }
+
+        function toggleLikeActual() {
+            if (!idCancionActual) return;
+            toggleLike(idCancionActual);
+        }
+
+        async function guardarInteraccionBD(idCancion, meGusta, esReproduccion) {
+            if (!usuarioActual) return false;
+            const quitar = (meGusta === 0 && !esReproduccion);
+            const url = quitar
+                ? `/api/actividad/quitar-me-gusta?idUsuario=${usuarioActual.id_usuario}&idCancion=${idCancion}`
+                : `/api/actividad/interaccion?idUsuario=${usuarioActual.id_usuario}&idCancion=${idCancion}&meGusta=${meGusta}`;
+            const res = await fetch(url, { method: 'POST' });
+            const data = await parseResponse(res);
+
+            if (!res.ok) {
+                mostrarAlerta('appAlert', data.error || 'Error al guardar interacción en BD', true);
+                registrarLog(`POST ${url}`, false, data.error || 'Error BD');
+                return false;
+            }
+
+            if (esReproduccion) {
+                const chip = document.getElementById('playStatusChip');
+                chip.style.display = 'inline-block';
+                setTimeout(() => { chip.style.display = 'none'; }, 2800);
+                registrarLog('CALL sp_registrar_actividad', true, `Reproducción registrada (Canción #${idCancion})`);
+            } else {
+                mostrarAlerta('appAlert', meGusta === 1 ? 'Agregado a tus favoritos' : 'Quitado de tus favoritos');
+                registrarLog('CALL sp_registrar_actividad', true, `Like=${meGusta} en Canción #${idCancion}`);
+            }
+
+            if (esReproduccion) { const n = document.getElementById('countHistorial'); n.textContent = (parseInt(n.textContent) || 0) + 1; }
+            else cargarActividadCompleta();
+            return true;
+        }
+
+        // ==================== 1. CATÁLOGO Y GÉNEROS ====================
+        async function cargarCatalogoYGeneros() {
+            cargarAlbumesAleatorios();
+            generoActivoId = null;
+            const [resCan, resGen] = await Promise.all([
+                fetch('/api/musica/canciones?limite=500'),
+                fetch('/api/musica/generos')
+            ]);
+            const dataCan = await parseResponse(resCan);
+            const dataGen = await parseResponse(resGen);
+
+            if (resCan.ok && Array.isArray(dataCan)) {
+                cancionesCache = dataCan;
+                cancionesVisibles = [...cancionesCache];
+                document.getElementById('countCanciones').textContent = cancionesCache.length;
+                renderCatalogo();
+                llenarSelectCancionesPlaylist();
+            }
+            if (resGen.ok && Array.isArray(dataGen)) {
+                generosCache = dataGen;
+                renderGenerosChips();
+            }
+        }
+
+        function renderGenerosChips() {
+            const cont = document.getElementById('generosChips');
+            cont.innerHTML = `
+                <button class="chip ${generoActivoId === null ? 'active' : ''}" onclick="seleccionarGenero(null)">Todos (${cancionesCache.length})</button>
+                ${generosCache.map(g => `
+                    <button class="chip ${generoActivoId === g.id_genero ? 'active' : ''}" onclick="seleccionarGenero(${g.id_genero}, '${escJs(g.nombre_genero)}')">
+                        ${escapeHtml(g.nombre_genero)} (${g.total_canciones})
+                    </button>
+                `).join('')}
+            `;
+        }
+
+        async function seleccionarGenero(idGenero, nombreGenero = 'Todos') {
+            generoActivoId = idGenero;
+            limiteCatalogo = 60;
+            renderGenerosChips();
+            document.getElementById('filtroLocal').value = '';
+
+            if (idGenero === null) {
+                cancionesVisibles = [...cancionesCache];
+                renderCatalogo();
+                return;
+            }
+
+            const res = await fetch(`/api/musica/genero/${idGenero}`);
+            const data = await parseResponse(res);
+            if (!res.ok) {
+                mostrarAlerta('appAlert', data.error || 'Error al consultar género', true);
+                registrarLog(`SELECT fn_catalogo_por_genero(${idGenero})`, false, data.error || 'Error');
+                return;
+            }
+            cancionesVisibles = Array.isArray(data) ? data : [];
+            renderCatalogo();
+            registrarLog(`SELECT fn_catalogo_por_genero(${idGenero})`, true, `Género "${nombreGenero}": ${cancionesVisibles.length} canciones`);
+        }
+
+        function filtrarCatalogoLocal() {
+            limiteCatalogo = 60;
+            const q = document.getElementById('filtroLocal').value.toLowerCase().trim();
+            const base = generoActivoId === null ? cancionesCache : cancionesVisibles;
+            if (!q && generoActivoId === null) {
+                cancionesVisibles = [...cancionesCache];
+                renderCatalogo();
+                return;
+            }
+            const filtradas = base.filter(c =>
+                (c.nombre_cancion || '').toLowerCase().includes(q) ||
+                (c.nombre_artista || '').toLowerCase().includes(q) ||
+                (c.nombre_album || '').toLowerCase().includes(q)
+            );
+            renderCatalogo(filtradas);
+        }
+
+        function renderCatalogo(listaPersonalizada = null) {
+            const lista = listaPersonalizada || cancionesVisibles;
+            listaCatalogoRender = lista;
+            const grid = document.getElementById('catalogoGrid');
+            if (lista.length === 0) {
+                grid.innerHTML = `<div class="empty-state" style="grid-column: 1/-1;">No hay canciones para mostrar.</div>`;
+                return;
+            }
+
+            grid.innerHTML = lista.slice(0, limiteCatalogo).map((c, idx) => {
+                const liked = likesSesion.has(c.id_cancion);
+                const isPlaying = c.id_cancion === idCancionActual;
+                return `
+                    <div class="song-card ${isPlaying ? 'playing' : ''}">
+                        <div class="cover-wrap">
+                            <img src="${escapeHtml(c.url_portada || DEFAULT_COVER)}" onerror="this.src='${DEFAULT_COVER}'" alt="Portada">
+                            <button class="play-fab" onclick="reproducirDesdeCatalogo(${idx})" title="Reproducir">▶</button>
+                        </div>
+                        <div class="song-title" title="${escapeHtml(c.nombre_cancion)}">${escapeHtml(c.nombre_cancion)}</div>
+                        <div class="song-artist" title="${escapeHtml(c.nombre_artista)} · ${escapeHtml(c.nombre_album)}">
+                            ${escapeHtml(c.nombre_artista)} · ${formatDuracion(c.duracion_segundos)}
+                        </div>
+                        <div class="song-footer">
+                            <button class="add-pl-btn" onclick="abrirModalPlaylist(${c.id_cancion}, '${escJs(c.nombre_cancion)}')">+ Playlist</button>
+                            <button class="like-btn ${liked ? 'liked' : ''}" onclick="toggleLike(${c.id_cancion})">
+                                ${liked ? '♥ Liked' : '♡ Like'}
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('') + (lista.length > limiteCatalogo ? `<div style="grid-column:1/-1;text-align:center"><button class="btn btn-secondary" onclick="limiteCatalogo += 60; renderCatalogo(listaCatalogoRender)">Mostrar más (${lista.length - limiteCatalogo})</button></div>` : '');
+        }
+
+        function reproducirDesdeCatalogo(idx) {
+            reproducirCola(listaCatalogoRender, idx, generoActivoId === null ? 'Catálogo' : 'Género');
+        }
+
+        function reproducirCatalogoVisible() {
+            reproducirCola(listaCatalogoRender, 0, generoActivoId === null ? 'Catálogo' : 'Género');
+        }
+
+        async function cargarAlbumesAleatorios() {
+            const cont = document.getElementById('albumesAleatorios');
+            const res = await fetch('/api/musica/albumes/aleatorios?limite=12');
+            const data = await parseResponse(res);
+            if (!res.ok || !Array.isArray(data) || data.length === 0) {
+                cont.innerHTML = `<div class="empty-state">Aún no hay álbumes. Agrega música desde "Agregar música".</div>`;
+                return;
+            }
+            cont.innerHTML = data.map(a => `
+                <div class="song-card clickable" onclick="abrirDetalleColeccion('album', ${a.id_album}, '${escJs(a.nombre_album)}', '${escJs(a.nombre_artista + (a.anio_lanzamiento ? ' · ' + a.anio_lanzamiento : ''))}', '${escJs(a.url_portada || DEFAULT_COVER)}')">
+                    <div class="cover-wrap"><img src="${escapeHtml(a.url_portada || DEFAULT_COVER)}" onerror="this.src='${DEFAULT_COVER}'" alt="Portada"></div>
+                    <div class="song-title" title="${escapeHtml(a.nombre_album)}">${escapeHtml(a.nombre_album)}</div>
+                    <div class="song-artist">${escapeHtml(a.nombre_artista)}${a.anio_lanzamiento ? ' · ' + a.anio_lanzamiento : ''}</div>
+                </div>`).join('');
+        }
+
+        // ==================== 2. EXPLORAR ÁLBUMES Y ARTISTAS ====================
+        async function cargarAlbumes() {
+            const res = await fetch('/api/musica/albumes');
+            const data = await parseResponse(res);
+            if (!res.ok) return;
+
+            albumesCache = Array.isArray(data) ? data : [];
+            document.getElementById('countAlbumes').textContent = albumesCache.length;
+
+            const grid = document.getElementById('albumesGrid');
+            if (albumesCache.length === 0) {
+                grid.innerHTML = `<div class="empty-state" style="grid-column: 1/-1;">No hay álbumes registrados.</div>`;
+                return;
+            }
+
+            grid.innerHTML = albumesCache.map(a => `
+                <div class="song-card clickable" onclick="abrirDetalleColeccion('album', ${a.id_album}, '${escJs(a.nombre_album)}', '${escJs(a.nombre_artista + (a.anio_lanzamiento ? ' · ' + a.anio_lanzamiento : ''))}', '${escJs(a.url_portada || DEFAULT_COVER)}')">
+                    <div class="cover-wrap">
+                        <img src="${escapeHtml(a.url_portada || DEFAULT_COVER)}" onerror="this.src='${DEFAULT_COVER}'" alt="Portada">
+                    </div>
+                    <div class="song-title" title="${escapeHtml(a.nombre_album)}">${escapeHtml(a.nombre_album)}</div>
+                    <div class="song-artist">${escapeHtml(a.nombre_artista)} ${a.anio_lanzamiento ? '· ' + a.anio_lanzamiento : ''}</div>
+                    <div class="song-footer">
+                        <span class="time-pill">${a.total_canciones} canciones</span>
+                        <span class="tag-mini">Abrir</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function abrirDetalleColeccion(tipo, id, titulo, subtitulo, portada) {
+            irASeccion('albumes');
+            const endpoint = tipo === 'album'
+                ? `/api/musica/albumes/${id}/canciones`
+                : `/api/musica/artistas/${id}/canciones`;
+
+            const res = await fetch(endpoint);
+            const tracks = await parseResponse(res);
+            if (!res.ok) return mostrarAlerta('appAlert', tracks.error || 'Error al cargar canciones', true);
+
+            coleccionDetalleTracks = Array.isArray(tracks) ? tracks : [];
+            coleccionDetalleNombre = titulo;
+
+            document.getElementById('coleccionDetallePanel').style.display = 'block';
+            document.getElementById('colDetalleBadge').textContent = tipo === 'album' ? 'Álbum' : 'Artista';
+            document.getElementById('colDetalleTitulo').textContent = titulo;
+            document.getElementById('colDetalleSub').textContent = `${subtitulo} · ${coleccionDetalleTracks.length} canciones`;
+            document.getElementById('colDetalleCover').src = portada || DEFAULT_COVER;
+
+            renderColeccionDetalleTracks();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderColeccionDetalleTracks() {
+            const cont = document.getElementById('colDetalleTracks');
+            if (coleccionDetalleTracks.length === 0) {
+                cont.innerHTML = `<div class="empty-state">No hay canciones asociadas.</div>`;
+                return;
+            }
+            cont.innerHTML = coleccionDetalleTracks.map((t, idx) => `
+                <div class="track-row ${t.id_cancion === idCancionActual ? 'playing' : ''}">
+                    <div class="track-row-left">
+                        <span class="track-order">${idx + 1}</span>
+                        <img class="track-thumb" src="${escapeHtml(t.url_portada || DEFAULT_COVER)}" onerror="this.src='${DEFAULT_COVER}'" alt="Portada">
+                        <div class="track-info">
+                            <strong>${escapeHtml(t.nombre_cancion)}</strong>
+                            <small>${escapeHtml(t.nombre_artista)} — ${escapeHtml(t.nombre_album)}</small>
+                        </div>
+                    </div>
+                    <div class="track-row-right">
+                        <span class="time-pill">${formatDuracion(t.duracion_segundos)}</span>
+                        <button class="add-pl-btn" onclick="abrirModalPlaylist(${t.id_cancion}, '${escJs(t.nombre_cancion)}')">+ Playlist</button>
+                        <button class="btn btn-primary btn-sm" onclick="reproducirCola(coleccionDetalleTracks, ${idx}, coleccionDetalleNombre)">▶</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function reproducirColeccionDetalle(aleatorio) {
+            reproducirCola(coleccionDetalleTracks, 0, coleccionDetalleNombre, aleatorio);
+        }
+
+        // ==================== 3. TOP RANKING ====================
+        async function cargarTopCanciones() {
+            const limite = document.getElementById('selectTopLimite').value || 10;
+            const res = await fetch(`/api/musica/top?limite=${limite}`);
+            const data = await parseResponse(res);
+            if (!res.ok) {
+                mostrarAlerta('appAlert', data.error || 'Error al cargar Top', true);
+                return;
+            }
+
+            topCache = Array.isArray(data) ? data : [];
+            registrarLog(`SELECT fn_top_canciones_me_gusta(${limite})`, true, `${topCache.length} canciones en ranking`);
+
+            const cont = document.getElementById('topList');
+            if (topCache.length === 0) {
+                cont.innerHTML = `<div class="empty-state">Aún no hay canciones con "Me gusta" para el ranking.</div>`;
+                return;
+            }
+
+            cont.innerHTML = topCache.map((t, idx) => `
+                <div class="track-row">
+                    <div class="track-row-left">
+                        <span class="track-order">#${idx + 1}</span>
+                        <img class="track-thumb" src="${escapeHtml(t.url_portada || DEFAULT_COVER)}" onerror="this.src='${DEFAULT_COVER}'" alt="Portada">
+                        <div class="track-info">
+                            <strong>${escapeHtml(t.nombre_cancion)}</strong>
+                            <small>${escapeHtml(t.nombre_artista)} — ${escapeHtml(t.nombre_album)}</small>
+                        </div>
+                    </div>
+                    <div class="track-row-right">
+                        <span class="like-btn liked" style="cursor:default;">♥ ${t.total_likes}</span>
+                        <button class="add-pl-btn" onclick="abrirModalPlaylist(${t.id_cancion}, '${escJs(t.nombre_cancion)}')">+ Playlist</button>
+                        <button class="btn btn-primary btn-sm" onclick="reproducirCola(topCache, ${idx}, 'Top Likes')">▶</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function reproducirTop() {
+            reproducirCola(topCache, 0, 'Top Likes');
+        }
+
+        // ==================== 4. BUSCADOR UNION ====================
+        async function buscarUnion() {
+            const q = document.getElementById('inputBuscar').value.trim();
+            if (!q) return mostrarAlerta('appAlert', 'Escribe un término para buscar.', true);
+
+            const res = await fetch(`/api/musica/buscar?q=${encodeURIComponent(q)}`);
+            const items = await parseResponse(res);
+            if (!res.ok) {
+                mostrarAlerta('appAlert', items.error || 'Error en la búsqueda', true);
+                registrarLog('GET /api/musica/buscar', false, items.error || 'Error');
+                return;
+            }
+
+            resultadosBusquedaCache = Array.isArray(items) ? items : [];
+            registrarLog('GET /api/musica/buscar (UNION)', true, `"${q}": ${resultadosBusquedaCache.length} resultados`);
+            renderResultadosBusqueda();
+        }
+
+        function renderResultadosBusqueda() {
+            const grid = document.getElementById('resultadosUnion');
+            if (resultadosBusquedaCache.length === 0) {
+                grid.innerHTML = `<div class="empty-state" style="grid-column: 1/-1;">No se encontraron coincidencias.</div>`;
+                return;
+            }
+
+            grid.innerHTML = resultadosBusquedaCache.map((i, idx) => {
+                const esCancion = i.tipo === 'Cancion';
+                const liked = esCancion && likesSesion.has(i.id);
+                const tipoLower = i.tipo === 'Album' ? 'album' : 'artista';
+                return `
+                    <div class="song-card ${!esCancion ? 'clickable' : ''}" ${!esCancion ? `onclick="abrirDetalleColeccion('${tipoLower}', ${i.id}, '${escJs(i.nombre)}', '${escJs(i.subtitulo || i.tipo)}', '${escJs(i.url_portada || DEFAULT_COVER)}')"` : ''}>
+                        <div class="cover-wrap">
+                            <img src="${escapeHtml(i.url_portada || DEFAULT_COVER)}" onerror="this.src='${DEFAULT_COVER}'" alt="Portada">
+                            ${esCancion ? `<button class="play-fab" onclick="reproducirDesdeBusqueda(${idx})" title="Reproducir">▶</button>` : ''}
+                        </div>
+                        <span class="badge badge-${escapeHtml(i.tipo)}" style="align-self: flex-start;">${escapeHtml(i.tipo)}</span>
+                        <div class="song-title" title="${escapeHtml(i.nombre)}">${escapeHtml(i.nombre)}</div>
+                        <div class="song-artist" title="${escapeHtml(i.subtitulo || '')}">${escapeHtml(i.subtitulo || '')}</div>
+                        ${esCancion ? `
+                            <div class="song-footer">
+                                <button class="add-pl-btn" onclick="abrirModalPlaylist(${i.id}, '${escJs(i.nombre)}')">+ Playlist</button>
+                                <button class="like-btn ${liked ? 'liked' : ''}" onclick="toggleLike(${i.id})">
+                                    ${liked ? '♥ Liked' : '♡ Like'}
+                                </button>
+                            </div>
+                        ` : `<div class="song-footer"><span class="time-pill">Ver canciones</span><span class="tag-mini">Abrir →</span></div>`}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function reproducirDesdeBusqueda(idx) {
+            const soloCanciones = resultadosBusquedaCache
+                .filter(x => x.tipo === 'Cancion')
+                .map(x => ({
+                    id_cancion: x.id,
+                    nombre_cancion: x.nombre,
+                    subtitulo: x.subtitulo,
+                    url_portada: x.url_portada,
+                    url_archivo: x.url_archivo
+                }));
+            const elegida = resultadosBusquedaCache[idx];
+            const pos = soloCanciones.findIndex(x => x.id_cancion === elegida.id);
+            reproducirCola(soloCanciones, pos >= 0 ? pos : 0, 'Búsqueda');
+        }
+
+        // ==================== 5. PLAYLISTS ====================
+        async function cargarPlaylists() {
+            if (!usuarioActual) return;
+            const res = await fetch(`/api/playlists/${usuarioActual.id_usuario}`);
+            const data = await parseResponse(res);
+            if (!res.ok) return;
+
+            playlistsCache = Array.isArray(data) ? data : [];
+            document.getElementById('countPlaylists').textContent = playlistsCache.length;
+            renderPlaylistsGrid();
+
+            if (playlistActiva) {
+                const sigue = playlistsCache.find(p => p.id_playlist === playlistActiva.id_playlist);
+                if (sigue) {
+                    playlistActiva = sigue;
+                    document.getElementById('editPlTitulo').textContent = sigue.nombre_playlist;
+                    document.getElementById('inputRenombrarPl').value = sigue.nombre_playlist;
+                } else {
+                    playlistActiva = null;
+                    playlistCancionesCache = [];
+                    document.getElementById('playlistDetallePanel').style.display = 'none';
+                }
+            }
+        }
+
+        function renderPlaylistsGrid() {
+            const grid = document.getElementById('playlistsGrid');
+            if (playlistsCache.length === 0) {
+                grid.innerHTML = `<div class="empty-state" style="grid-column: 1/-1;">Aún no tienes playlists.</div>`;
+                return;
+            }
+
+            grid.innerHTML = playlistsCache.map(p => {
+                const selected = playlistActiva && playlistActiva.id_playlist === p.id_playlist;
+                return `
+                    <div class="playlist-card ${selected ? 'selected' : ''}">
+                        <div>
+                            <span class="badge badge-Cancion">Playlist #${p.id_playlist}</span>
+                            <h3 style="margin-bottom: 4px;">${escapeHtml(p.nombre_playlist)}</h3>
+                            <small style="color: var(--text-muted);">${p.total_canciones || 0} canciones · ${formatFecha(p.fecha_creacion)}</small>
+                        </div>
+                        <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                            <button class="btn btn-primary btn-sm" onclick="reproducirPlaylistRapido(${p.id_playlist}, '${escJs(p.nombre_playlist)}')">▶ Play</button>
+                            <button class="btn btn-secondary btn-sm" onclick="seleccionarPlaylist(${p.id_playlist})">Editar</button>
+                            <button class="btn btn-danger btn-sm" onclick="eliminarPlaylistPorId(${p.id_playlist})">Borrar</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function reproducirPlaylistRapido(idPlaylist, nombre) {
+            const res = await fetch(`/api/playlists/${idPlaylist}/canciones`);
+            const tracks = await parseResponse(res);
+            if (!Array.isArray(tracks) || tracks.length === 0) {
+                return mostrarAlerta('appAlert', 'Esta playlist aún no tiene canciones.', true);
+            }
+            reproducirCola(tracks, 0, `Playlist: ${nombre}`);
+        }
+
+        async function crearPlaylist() {
+            const input = document.getElementById('inputNuevaPlaylist');
+            const nombre = input.value.trim();
+            if (!nombre) return mostrarAlerta('appAlert', 'Escribe un nombre para la playlist.', true);
+
+            const res = await fetch('/api/playlists', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ idUsuario: usuarioActual.id_usuario, nombre })
+            });
+            const data = await parseResponse(res);
+            if (!res.ok) return mostrarAlerta('appAlert', data.error || 'Error al crear playlist', true);
+
+            input.value = '';
+            mostrarAlerta('appAlert', data.mensaje);
+            registrarLog('POST /api/playlists', true, `Playlist "${nombre}" creada (#${data.id_playlist})`);
+            await cargarPlaylists();
+            if (data.id_playlist) seleccionarPlaylist(data.id_playlist);
+        }
+
+        async function seleccionarPlaylist(idPlaylist) {
+            const pl = playlistsCache.find(p => p.id_playlist === idPlaylist);
+            if (!pl) return;
+
+            playlistActiva = pl;
+            renderPlaylistsGrid();
+
+            document.getElementById('playlistDetallePanel').style.display = 'block';
+            document.getElementById('editPlBadge').textContent = `Playlist #${pl.id_playlist}`;
+            document.getElementById('editPlTitulo').textContent = pl.nombre_playlist;
+            document.getElementById('inputRenombrarPl').value = pl.nombre_playlist;
+
+            llenarSelectCancionesPlaylist();
+            await cargarCancionesDePlaylist(idPlaylist);
+        }
+
+        function llenarSelectCancionesPlaylist() {
+            const select = document.getElementById('selectCancionParaPl');
+            if (!select) return;
+            select.innerHTML = cancionesCache.length === 0
+                ? `<option value="">Sin canciones en catálogo</option>`
+                : cancionesCache.map(c => `<option value="${c.id_cancion}">${escapeHtml(c.nombre_cancion)} — ${escapeHtml(c.nombre_artista)}</option>`).join('');
+        }
+
+        async function cargarCancionesDePlaylist(idPlaylist) {
+            const res = await fetch(`/api/playlists/${idPlaylist}/canciones`);
+            const tracks = await parseResponse(res);
+            playlistCancionesCache = Array.isArray(tracks) ? tracks : [];
+            renderCancionesPlaylist();
+        }
+
+        function renderCancionesPlaylist() {
+            const cont = document.getElementById('playlistCancionesList');
+            if (playlistCancionesCache.length === 0) {
+                cont.innerHTML = `<div class="empty-state">Esta playlist todavía no tiene canciones. Agrégalas arriba o desde el Catálogo.</div>`;
+                return;
+            }
+
+            cont.innerHTML = playlistCancionesCache.map((t, idx) => `
+                <div class="track-row ${t.id_cancion === idCancionActual ? 'playing' : ''}">
+                    <div class="track-row-left">
+                        <span class="track-order">#${t.orden_reproduccion}</span>
+                        <img class="track-thumb" src="${escapeHtml(t.url_portada || DEFAULT_COVER)}" onerror="this.src='${DEFAULT_COVER}'" alt="Portada">
+                        <div class="track-info">
+                            <strong>${escapeHtml(t.nombre_cancion)}</strong>
+                            <small>${escapeHtml(t.nombre_artista)} — ${escapeHtml(t.nombre_album)}</small>
+                        </div>
+                    </div>
+                    <div class="track-row-right">
+                        <span class="time-pill">${formatDuracion(t.duracion_segundos)}</span>
+                        <button class="btn btn-secondary btn-sm" onclick="moverCancionPl(${playlistActiva.id_playlist}, ${t.id_cancion}, 'up')" ${idx === 0 ? 'disabled' : ''} title="Subir">↑</button>
+                        <button class="btn btn-secondary btn-sm" onclick="moverCancionPl(${playlistActiva.id_playlist}, ${t.id_cancion}, 'down')" ${idx === playlistCancionesCache.length - 1 ? 'disabled' : ''} title="Bajar">↓</button>
+                        <button class="btn btn-primary btn-sm" onclick="reproducirCola(playlistCancionesCache, ${idx}, 'Playlist: ' + playlistActiva.nombre_playlist)">▶</button>
+                        <button class="btn btn-danger btn-sm" onclick="quitarCancionDePlaylist(${playlistActiva.id_playlist}, ${t.id_cancion})">Quitar</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function reproducirPlaylistActiva(aleatorio) {
+            if (!playlistActiva) return;
+            reproducirCola(playlistCancionesCache, 0, `Playlist: ${playlistActiva.nombre_playlist}`, aleatorio);
+        }
+
+        async function moverCancionPl(idPlaylist, idCancion, direccion) {
+            const url = `/api/playlists/${idPlaylist}/reordenar?idCancion=${idCancion}&direccion=${direccion}`;
+            const res = await fetch(url, { method: 'PUT' });
+            const data = await parseResponse(res);
+            if (!res.ok) return mostrarAlerta('appAlert', data.error || 'Error al reordenar', true);
+
+            registrarLog(`PUT ${url}`, true, 'Orden actualizado en playlist_cancion');
+            await cargarCancionesDePlaylist(idPlaylist);
+        }
+
+        async function renombrarPlaylistActiva() {
+            if (!playlistActiva) return;
+            const nuevoNombre = document.getElementById('inputRenombrarPl').value.trim();
+            if (!nuevoNombre) return mostrarAlerta('appAlert', 'Escribe el nuevo nombre.', true);
+
+            const res = await fetch(`/api/playlists/${playlistActiva.id_playlist}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ idUsuario: usuarioActual.id_usuario, nombre: nuevoNombre })
+            });
+            const data = await parseResponse(res);
+            if (!res.ok) return mostrarAlerta('appAlert', data.error || 'Error al renombrar', true);
+
+            mostrarAlerta('appAlert', data.mensaje);
+            await cargarPlaylists();
+        }
+
+        async function agregarCancionDesdeSelect() {
+            if (!playlistActiva) return;
+            const idCancion = document.getElementById('selectCancionParaPl').value;
+            if (!idCancion) return;
+            await agregarCancionAPlaylist(playlistActiva.id_playlist, Number(idCancion));
+        }
+
+        async function agregarCancionAPlaylist(idPlaylist, idCancion) {
+            const url = `/api/playlists/agregar?idPlaylist=${idPlaylist}&idCancion=${idCancion}`;
+            const res = await fetch(url, { method: 'POST' });
+            const data = await parseResponse(res);
+            if (!res.ok) {
+                mostrarAlerta('appAlert', data.error || 'No se pudo agregar', true);
+                registrarLog('CALL sp_agregar_cancion_playlist', false, data.error || 'Error BD');
+                return false;
+            }
+
+            mostrarAlerta('appAlert', data.mensaje);
+            registrarLog('CALL sp_agregar_cancion_playlist', true, `Canción #${idCancion} -> Playlist #${idPlaylist}`);
+            await cargarPlaylists();
+            if (playlistActiva && playlistActiva.id_playlist === idPlaylist) {
+                await cargarCancionesDePlaylist(idPlaylist);
+            }
+            return true;
+        }
+
+        async function quitarCancionDePlaylist(idPlaylist, idCancion) {
+            const res = await fetch(`/api/playlists/${idPlaylist}/canciones/${idCancion}`, { method: 'DELETE' });
+            const data = await parseResponse(res);
+            if (!res.ok) return mostrarAlerta('appAlert', data.error || 'Error al quitar', true);
+
+            mostrarAlerta('appAlert', data.mensaje);
+            await cargarPlaylists();
+            await cargarCancionesDePlaylist(idPlaylist);
+        }
+
+        async function eliminarPlaylistActiva() {
+            if (playlistActiva) await eliminarPlaylistPorId(playlistActiva.id_playlist);
+        }
+
+        async function eliminarPlaylistPorId(idPlaylist) {
+            if (!confirm('¿Seguro que deseas eliminar esta playlist?')) return;
+            const res = await fetch(`/api/playlists/${idPlaylist}?idUsuario=${usuarioActual.id_usuario}`, { method: 'DELETE' });
+            const data = await parseResponse(res);
+            if (!res.ok) return mostrarAlerta('appAlert', data.error || 'Error al eliminar', true);
+
+            mostrarAlerta('appAlert', data.mensaje);
+            if (playlistActiva && playlistActiva.id_playlist === idPlaylist) {
+                playlistActiva = null;
+                playlistCancionesCache = [];
+                document.getElementById('playlistDetallePanel').style.display = 'none';
+            }
+            await cargarPlaylists();
+        }
+
+        // ==================== MODAL PLAYLIST ====================
+        function abrirModalPlaylist(idCancion, nombreCancion) {
+            cancionParaModal = idCancion;
+            document.getElementById('modalCancionNombre').textContent = `Canción: ${nombreCancion}`;
+            const list = document.getElementById('modalPlaylistsList');
+            list.innerHTML = playlistsCache.length === 0
+                ? `<div class="empty-state">Crea una playlist primero en "Mis Playlists".</div>`
+                : playlistsCache.map(p => `
+                    <button class="btn btn-secondary" style="justify-content: space-between;" onclick="elegirPlaylistModal(${p.id_playlist})">
+                        <span>${escapeHtml(p.nombre_playlist)}</span>
+                        <span class="tag-mini">${p.total_canciones || 0}</span>
+                    </button>
+                `).join('');
+            document.getElementById('modalPlaylist').classList.add('open');
+        }
+
+        async function elegirPlaylistModal(idPlaylist) {
+            if (!cancionParaModal) return;
+            await agregarCancionAPlaylist(idPlaylist, cancionParaModal);
+            cerrarModalPlaylist();
+        }
+
+        function cerrarModalPlaylist() {
+            document.getElementById('modalPlaylist').classList.remove('open');
+            cancionParaModal = null;
+        }
+
+        // ==================== 6. FAVORITOS E HISTORIAL ====================
+        function cambiarTabActividad(tab) {
+            const esFav = tab === 'favoritos';
+            document.getElementById('tabFavs').classList.toggle('active', esFav);
+            document.getElementById('tabHist').classList.toggle('active', !esFav);
+            document.getElementById('vistaFavoritos').style.display = esFav ? 'block' : 'none';
+            document.getElementById('vistaHistorial').style.display = esFav ? 'none' : 'block';
+        }
+
+        async function cargarActividadCompleta() {
+            if (!usuarioActual) return;
+            const [resFav, resHist] = await Promise.all([
+                fetch(`/api/actividad/favoritos/${usuarioActual.id_usuario}`),
+                fetch(`/api/actividad/historial/${usuarioActual.id_usuario}`)
+            ]);
+            const dataFav = await parseResponse(resFav);
+            const dataHist = await parseResponse(resHist);
+
+            if (resFav.ok && Array.isArray(dataFav)) {
+                favoritosCache = dataFav;
+                document.getElementById('countFavs').textContent = favoritosCache.length;
+                likesSesion = new Set(favoritosCache.map(f => f.id_cancion));
+                renderFavoritos();
+            }
+            if (resHist.ok && Array.isArray(dataHist)) {
+                historialCache = dataHist;
+                document.getElementById('countHistorial').textContent = historialCache.length;
+                renderHistorial();
+            }
+        }
+
+        function renderFavoritos() {
+            const cont = document.getElementById('favoritosList');
+            if (favoritosCache.length === 0) {
+                cont.innerHTML = `<div class="empty-state">Aún no has marcado canciones con ♥ Me gusta.</div>`;
+                return;
+            }
+            cont.innerHTML = favoritosCache.map((f, idx) => `
+                <div class="track-row">
+                    <div class="track-row-left">
+                        <img class="track-thumb" src="${escapeHtml(f.url_portada || DEFAULT_COVER)}" onerror="this.src='${DEFAULT_COVER}'" alt="Portada">
+                        <div class="track-info">
+                            <strong>${escapeHtml(f.nombre_cancion)}</strong>
+                            <small>${escapeHtml(f.nombre_artista)} — ${escapeHtml(f.nombre_album)}</small>
+                        </div>
+                    </div>
+                    <div class="track-row-right">
+                        <button class="like-btn liked" onclick="toggleLike(${f.id_cancion})">♥ Quitar</button>
+                        <button class="btn btn-primary btn-sm" onclick="reproducirCola(favoritosCache, ${idx}, 'Mis Favoritos')">▶</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function reproducirFavoritos(aleatorio) {
+            reproducirCola(favoritosCache, 0, 'Mis Favoritos', aleatorio);
+        }
+
+        function renderHistorial() {
+            const cont = document.getElementById('historialList');
+            if (historialCache.length === 0) {
+                cont.innerHTML = `<div class="empty-state">Todavía no has reproducido canciones.</div>`;
+                return;
+            }
+            cont.innerHTML = historialCache.map((h, idx) => `
+                <div class="track-row">
+                    <div class="track-row-left">
+                        <img class="track-thumb" src="${escapeHtml(h.url_portada || DEFAULT_COVER)}" onerror="this.src='${DEFAULT_COVER}'" alt="Portada">
+                        <div class="track-info">
+                            <strong>${escapeHtml(h.nombre_cancion)}</strong>
+                            <small>${escapeHtml(h.nombre_artista)} — ${escapeHtml(h.nombre_album)}</small>
+                        </div>
+                    </div>
+                    <div class="track-row-right">
+                        ${Number(h.me_gusta) === 1 ? '<span class="like-btn liked" style="cursor:default;">♥</span>' : ''}
+                        <span class="time-pill">${formatFecha(h.fecha_hora)}</span>
+                        <button class="btn btn-primary btn-sm" onclick="reproducirCola(historialCache, ${idx}, 'Historial')">▶</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ==================== 7. MATCH MUSICAL ====================
+        async function cargarUsuariosParaMatch() {
+            if (!usuarioActual) return;
+            const res = await fetch('/api/usuarios/lista');
+            const users = await parseResponse(res);
+            if (!Array.isArray(users)) return;
+
+            const select = document.getElementById('selectMatchUsuario');
+            const otros = users.filter(u => u.id_usuario !== usuarioActual.id_usuario);
+            select.innerHTML = otros.length === 0
+                ? `<option value="">No hay otros usuarios registrados aún</option>`
+                : otros.map(u => `<option value="${u.id_usuario}">#${u.id_usuario} — ${escapeHtml(u.username)}</option>`).join('');
+        }
+
+        async function consultarMatch() {
+            const u2 = document.getElementById('selectMatchUsuario').value;
+            if (!u2) return mostrarAlerta('appAlert', 'Selecciona otro usuario para comparar.', true);
+
+            const url = `/api/actividad/match?u1=${usuarioActual.id_usuario}&u2=${u2}`;
+            const res = await fetch(url);
+            const data = await parseResponse(res);
+            if (!res.ok) return mostrarAlerta('appAlert', data.error || 'Error en Match', true);
+
+            matchCache = Array.isArray(data) ? data : [];
+            document.getElementById('btnPlayMatch').style.display = matchCache.length > 0 ? 'inline-flex' : 'none';
+            registrarLog(`GET ${url} (INTERSECT)`, true, `${matchCache.length} canciones en común`);
+
+            const grid = document.getElementById('matchGrid');
+            if (matchCache.length === 0) {
+                grid.innerHTML = `<div class="empty-state" style="grid-column: 1/-1;">Aún no tienen canciones con "Me gusta" en común.</div>`;
+                return;
+            }
+
+            grid.innerHTML = matchCache.map((c, idx) => `
+                <div class="song-card">
+                    <div class="cover-wrap">
+                        <img src="${escapeHtml(c.url_portada || DEFAULT_COVER)}" onerror="this.src='${DEFAULT_COVER}'" alt="Portada">
+                        <button class="play-fab" onclick="reproducirCola(matchCache, ${idx}, 'Match Musical')">▶</button>
+                    </div>
+                    <div class="song-title">${escapeHtml(c.nombre_cancion)}</div>
+                    <div class="song-artist">${escapeHtml(c.nombre_artista)} — ${escapeHtml(c.nombre_album)}</div>
+                </div>
+            `).join('');
+        }
+
+        function reproducirMatch() {
+            reproducirCola(matchCache, 0, 'Match Musical');
+        }
+
+        // ==================== 8. SUSCRIPCIÓN Y AUDITORÍA ====================
+        const esInactiva = x => ['Cancelado','Fallido'].includes(x.estado_pago) || Number(x.id_estado_pago) === 3;
+        async function cargarResumenSuscripcion() {
+            if (!usuarioActual) return;
+            const res = await fetch(`/api/suscripciones/resumen/${usuarioActual.id_usuario}`);
+            const data = await parseResponse(res);
+            if (!res.ok) return;
+
+            // Badge lateral y tarjetas resumen
+            const badge = document.getElementById('sidebarProBadge');
+            badge.className = `pro-badge ${data.activa ? 'active' : 'free'}`;
+            badge.textContent = data.activa ? '★ Suscripción PRO Activa' : 'Plan Gratuito';
+
+            document.getElementById('subStatActiva').textContent = data.activa ? 'ACTIVA (PRO)' : 'Sin suscripción activa';
+            document.getElementById('subStatProxima').textContent = data.proxima_fecha ? formatFecha(data.proxima_fecha) : 'Inmediata';
+            document.getElementById('subStatTotal').textContent = (data.suscripciones || []).length;
+
+            // Select de catalogo_pago
+            const selPago = document.getElementById('selectEstadoPago');
+            if (Array.isArray(data.catalogo_pago) && data.catalogo_pago.length > 0) {
+                selPago.innerHTML = data.catalogo_pago.map(cp =>
+                    `<option value="${cp.id_estado_pago}">Estado #${cp.id_estado_pago}: ${escapeHtml(cp.estado_pago)}</option>`
+                ).join('');
+            } else {
+                selPago.innerHTML = `<option value="1">Estado #1</option>`;
+            }
+
+            // Tabla suscripciones
+            const subWrap = document.getElementById('suscripcionesTableWrap');
+            const subs = data.suscripciones || [];
+            if (subs.length === 0) {
+                subWrap.innerHTML = `<div class="empty-state">No tienes suscripciones registradas todavía.</div>`;
+            } else {
+                subWrap.innerHTML = `
+                    <table>
+                        <thead>
+                            <tr><th>ID</th><th>Descripción</th><th>Monto</th><th>Estado</th><th>Inicio</th><th>Fin</th><th>Acción</th></tr>
+                        </thead>
+                        <tbody>
+                            ${subs.map(s => `
+                                <tr>
+                                    <td>#${s.id_suscripcion}</td>
+                                    <td>${escapeHtml(s.descripcion || '--')}</td>
+                                    <td>$${s.monto}</td>
+                                    <td><span class="badge ${esInactiva(s) ? 'badge-danger' : 'badge-Cancion'}">${escapeHtml(s.estado_pago || 'Estado ' + s.id_estado_pago)}</span></td>
+                                    <td>${formatFecha(s.fecha_inicio)}</td>
+                                    <td>${formatFecha(s.fecha_fin)}</td>
+                                    <td>
+                                        ${!esInactiva(s)
+                                            ? `<button class="btn btn-danger btn-sm" onclick="cancelarSuscripcion(${s.id_suscripcion})">Cancelar plan</button>`
+                                            : `<span class="time-pill">Inactiva</span>`}
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                `;
+            }
+
+        }
+
+        function activarSuscripcionForm() {
+            const idEstado = document.getElementById('selectEstadoPago').value;
+            const desc = document.getElementById('inputDescSuscripcion').value.trim() || 'Plan Mensual Estándar';
+            activarSuscripcion(idEstado, desc);
+        }
+
+        async function activarSuscripcion(idEstadoPago, descripcion = 'Plan Mensual Estándar') {
+            const url = `/api/suscripciones?idUsuario=${usuarioActual.id_usuario}&idCatalogoPago=${idEstadoPago}&descripcion=${encodeURIComponent(descripcion)}`;
+            const res = await fetch(url, { method: 'POST' });
+            const data = await parseResponse(res);
+
+            const box = document.getElementById('resultadoTxBox');
+            const texto = document.getElementById('resultadoTxTexto');
+            box.style.display = 'block';
+
+            if (!res.ok) {
+                const msg = data.error || 'No se pudo activar el plan';
+                mostrarAlerta('appAlert', msg, true);
+                texto.style.color = '#fca5a5';
+                texto.textContent = msg;
+                registrarLog('CALL sp_registrar_suscripcion', false, msg);
+                return;
+            }
+
+            mostrarAlerta('appAlert', data.mensaje);
+            texto.style.color = '#86efac';
+            texto.textContent = data.mensaje;
+            registrarLog('CALL sp_registrar_suscripcion', true, data.mensaje);
+            await cargarResumenSuscripcion();
+        }
+
+        async function cancelarSuscripcion(idSuscripcion) {
+            if (!confirm(`¿Seguro que quieres cancelar tu suscripción #${idSuscripcion}?`)) return;
+
+            const url = `/api/suscripciones/cancelar?idSuscripcion=${idSuscripcion}`;
+            const res = await fetch(url, { method: 'POST' });
+            const data = await parseResponse(res);
+
+            if (!res.ok) {
+                mostrarAlerta('appAlert', data.error || 'Error al cancelar', true);
+                registrarLog('CALL sp_cancelar_suscripcion', false, data.error || 'Error');
+                return;
+            }
+
+            mostrarAlerta('appAlert', data.mensaje);
+            registrarLog('CALL sp_cancelar_suscripcion', true, data.mensaje);
+            await cargarResumenSuscripcion();
+        }
+
+        // ==================== 9. IMPORTADOR ITUNES ====================
+        async function importarArtista() {
+            const artista = document.getElementById('inputArtistaImport').value.trim();
+            const limite = document.getElementById('inputLimiteImport').value || 15;
+            if (!artista) return mostrarAlerta('appAlert', 'Escribe el nombre de un artista.', true);
+
+            const btn = document.getElementById('btnImportar');
+            btn.disabled = true;
+            btn.textContent = 'Importando...';
+
+            try {
+                const url = `/api/musica/importar?artista=${encodeURIComponent(artista)}&limite=${limite}`;
+                const res = await fetch(url, { method: 'POST' });
+                const data = await parseResponse(res);
+                if (!res.ok) throw new Error(data.error || 'Error al importar');
+
+                mostrarAlerta('appAlert', data.mensaje);
+                registrarLog('POST /api/musica/importar', true, data.mensaje);
+                await cargarCatalogoYGeneros();
+                irASeccion('catalogo');
+            } catch (err) {
+                mostrarAlerta('appAlert', err.message, true);
+                registrarLog('POST /api/musica/importar', false, err.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Agregar al catálogo';
+            }
+        }
+
+        window.addEventListener('unhandledrejection', e => {
+            const r = e.reason;
+            console.error('Error no controlado:', r);
+            const esRed = r instanceof TypeError && /fetch|network/i.test(r.message || '');
+            const msg = esRed ? 'No se pudo conectar con el servidor. Intenta de nuevo.'
+                              : 'Error inesperado: ' + ((r && r.message) || r);
+            mostrarAlerta(usuarioActual ? 'appAlert' : 'authAlert', msg, true);
+        });
+        document.addEventListener('keydown', e => { if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'l' && usuarioActual) irASeccion('logs'); });
+
+        // ==================== INIT ====================
+        (function init() {
+            const saved = localStorage.getItem('qm_user');
+            if (saved) {
+                try { iniciarAppConUsuario(JSON.parse(saved)); }
+                catch { localStorage.removeItem('qm_user'); }
+            }
+        })();
+    </script>
+</body>
+</html>

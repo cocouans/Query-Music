@@ -1,26 +1,35 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+    <meta name="color-scheme" content="dark light">
+    <script>try{var _t=localStorage.getItem('qm_theme')||(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',_t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>QueryMusic</title>
     <style>
         :root {
-            --bg-main: #0e0e11;
-            --bg-sidebar: #141419;
-            --bg-card: #1b1b22;
-            --bg-card-hover: #252530;
-            --bg-input: #23232e;
-            --accent: #1db954;
-            --accent-hover: #1ed760;
-            --danger: #ef4444;
-            --warning: #f59e0b;
-            --info: #3b82f6;
-            --text-main: #f4f4f6;
-            --text-muted: #9ca3af;
-            --border: #2a2a35;
+            color-scheme: dark;
+            --bg-main: #0b1120; --bg-sidebar: #0f172a; --bg-card: #151f33; --bg-card-hover: #1d2a45;
+            --bg-input: #1a2640; --bg-thumb: #0f172a; --bg-deep: #0d1426; --bg-player: rgba(11, 17, 32, 0.97);
+            --accent: #3b82f6; --accent-hover: #60a5fa; --accent-rgb: 59, 130, 246; --accent-2: #38bdf8;
+            --on-accent: #ffffff; --accent-text: var(--info-text);
+            --danger: #ef4444; --warning: #f59e0b; --info: #38bdf8;
+            --danger-text: var(--danger-text); --rose-text: var(--rose-text); --warn-text: var(--warn-text); --info-text: #7dd3fc; --violet-text: #d8b4fe;
+            --text-main: #e8eefc; --text-muted: #94a3b8; --border: #26334d;
             --player-height: 98px;
         }
+        [data-theme="light"] {
+            color-scheme: light;
+            --bg-main: #f1f5fb; --bg-sidebar: #ffffff; --bg-card: #ffffff; --bg-card-hover: #eaf1fc;
+            --bg-input: #eef3fa; --bg-thumb: #dbe5f4; --bg-deep: #eef3fa; --bg-player: rgba(255, 255, 255, 0.97);
+            --accent: #2563eb; --accent-hover: #1d4ed8; --accent-rgb: 37, 99, 235; --accent-2: #0ea5e9;
+            --on-accent: #ffffff; --accent-text: #1d4ed8;
+            --info: #0ea5e9;
+            --danger-text: #b91c1c; --rose-text: #be123c; --warn-text: #b45309; --info-text: #0369a1; --violet-text: #7e22ce;
+            --text-main: #0f172a; --text-muted: #5b677a; --border: #d5deec;
+        }
+        [data-theme="light"] .auth-box { box-shadow: 0 18px 40px rgba(15, 23, 42, 0.12); }
+        .theme-float { position: fixed; top: 16px; right: 16px; z-index: 1000; }
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -39,7 +48,7 @@
             align-items: center;
             justify-content: center;
             padding: 20px;
-            background: radial-gradient(circle at top right, rgba(29, 185, 84, 0.16), transparent 45%),
+            background: radial-gradient(circle at top right, rgba(var(--accent-rgb), 0.16), transparent 45%),
                         radial-gradient(circle at bottom left, rgba(59, 130, 246, 0.12), transparent 45%),
                         var(--bg-main);
         }
@@ -60,10 +69,10 @@
             width: 34px;
             height: 34px;
             border-radius: 10px;
-            background: linear-gradient(135deg, var(--accent), #10b981);
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
             display: grid;
             place-items: center;
-            color: #08120b;
+            color: var(--on-accent);
             font-weight: 900;
         }
 
@@ -89,7 +98,7 @@
             transition: 0.2s;
         }
 
-        .auth-tab.active { background: var(--accent); color: #07120a; }
+        .auth-tab.active { background: var(--accent); color: var(--on-accent); }
         .form-group { margin-bottom: 14px; }
         .form-group label { display: block; font-size: 0.82rem; color: var(--text-muted); margin-bottom: 6px; }
 
@@ -123,12 +132,12 @@
         }
 
         .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 8px; }
-        .btn-primary { background: var(--accent); color: #07120a; }
+        .btn-primary { background: var(--accent); color: var(--on-accent); }
         .btn-primary:hover { background: var(--accent-hover); transform: translateY(-1px); }
         .btn-secondary { background: var(--bg-input); color: var(--text-main); border: 1px solid var(--border); }
         .btn-secondary:hover { background: var(--bg-card-hover); }
-        .btn-secondary.active-toggle { border-color: var(--accent); color: var(--accent); background: rgba(29, 185, 84, 0.14); }
-        .btn-danger { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); }
+        .btn-secondary.active-toggle { border-color: var(--accent); color: var(--accent); background: rgba(var(--accent-rgb), 0.14); }
+        .btn-danger { background: rgba(239, 68, 68, 0.15); color: var(--danger-text); border: 1px solid rgba(239, 68, 68, 0.35); }
         .btn-danger:hover { background: rgba(239, 68, 68, 0.28); }
         .btn-full { width: 100%; margin-top: 8px; }
         .btn:disabled { opacity: 0.45; cursor: not-allowed; }
@@ -145,8 +154,8 @@
         }
 
         .alert.show { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-        .alert-error { background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.45); color: #fecaca; }
-        .alert-ok { background: rgba(29, 185, 84, 0.16); border: 1px solid rgba(29, 185, 84, 0.45); color: #bbf7d0; }
+        .alert-error { background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.45); color: var(--danger-text); }
+        .alert-ok { background: rgba(var(--accent-rgb), 0.16); border: 1px solid rgba(var(--accent-rgb), 0.45); color: var(--accent-text); }
         .alert-close { background: none; border: none; color: inherit; cursor: pointer; font-weight: bold; font-size: 1rem; }
 
         /* ==================== LAYOUT ==================== */
@@ -186,7 +195,7 @@
         }
 
         .nav-item:hover { background: var(--bg-card); color: var(--text-main); }
-        .nav-item.active { background: rgba(29, 185, 84, 0.15); color: var(--accent); }
+        .nav-item.active { background: rgba(var(--accent-rgb), 0.15); color: var(--accent); }
 
         .tag-mini {
             font-size: 0.67rem;
@@ -207,7 +216,7 @@
             display: grid;
             place-items: center;
             font-weight: 800;
-            color: #09110c;
+            color: var(--on-accent);
             flex-shrink: 0;
         }
 
@@ -224,7 +233,7 @@
             margin-bottom: 8px;
         }
 
-        .pro-badge.active { background: rgba(29, 185, 84, 0.2); color: #86efac; border: 1px solid rgba(29, 185, 84, 0.45); }
+        .pro-badge.active { background: rgba(var(--accent-rgb), 0.2); color: var(--accent-text); border: 1px solid rgba(var(--accent-rgb), 0.45); }
         .pro-badge.free { background: rgba(156, 163, 175, 0.14); color: var(--text-muted); border: 1px solid var(--border); }
 
         /* ==================== CONTENT ==================== */
@@ -263,7 +272,7 @@
         }
 
         .chip:hover { border-color: var(--accent); color: var(--text-main); }
-        .chip.active { background: var(--accent); border-color: var(--accent); color: #07120a; }
+        .chip.active { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 
         /* ==================== CARDS ==================== */
         .songs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 16px; }
@@ -279,7 +288,7 @@
         }
 
         .song-card:hover { background: var(--bg-card-hover); transform: translateY(-2px); }
-        .song-card.playing { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(29, 185, 84, 0.35); }
+        .song-card.playing { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(var(--accent-rgb), 0.35); }
         .song-card.clickable { cursor: pointer; }
 
         .cover-wrap {
@@ -287,7 +296,7 @@
             aspect-ratio: 1 / 1;
             border-radius: 10px;
             overflow: hidden;
-            background: #121218;
+            background: var(--bg-thumb);
             margin-bottom: 11px;
         }
 
@@ -302,7 +311,7 @@
             border-radius: 50%;
             border: none;
             background: var(--accent);
-            color: #06120a;
+            color: var(--on-accent);
             font-size: 1.05rem;
             font-weight: 900;
             cursor: pointer;
@@ -336,8 +345,8 @@
             transition: 0.18s;
         }
 
-        .like-btn:hover { border-color: #f43f5e; color: #fda4af; }
-        .like-btn.liked { background: rgba(244, 63, 94, 0.18); border-color: #f43f5e; color: #fb7185; font-weight: 700; }
+        .like-btn:hover { border-color: #f43f5e; color: var(--rose-text); }
+        .like-btn.liked { background: rgba(244, 63, 94, 0.18); border-color: #f43f5e; color: var(--rose-text); font-weight: 700; }
         .add-pl-btn:hover { border-color: var(--accent); color: var(--accent); }
 
         /* ==================== LIST ROWS ==================== */
@@ -358,7 +367,7 @@
         .track-row.playing { border-color: var(--accent); }
         .track-row-left { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
         .track-order { width: 28px; text-align: center; color: var(--text-muted); font-weight: 800; font-size: 0.86rem; flex-shrink: 0; }
-        .track-thumb { width: 46px; height: 46px; border-radius: 8px; object-fit: cover; background: #121218; flex-shrink: 0; }
+        .track-thumb { width: 46px; height: 46px; border-radius: 8px; object-fit: cover; background: var(--bg-thumb); flex-shrink: 0; }
         .track-info { min-width: 0; }
         .track-info strong { display: block; font-size: 0.92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .track-info small { color: var(--text-muted); font-size: 0.79rem; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -384,7 +393,7 @@
 
         .sub-tabs { display: flex; gap: 8px; margin-bottom: 18px; }
         .sub-tab { background: var(--bg-card); color: var(--text-muted); border: 1px solid var(--border); padding: 9px 16px; border-radius: 10px; font-weight: 700; cursor: pointer; }
-        .sub-tab.active { background: var(--accent); color: #07120a; border-color: var(--accent); }
+        .sub-tab.active { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 
         .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 18px; }
         .stat-box { background: var(--bg-sidebar); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
@@ -397,13 +406,13 @@
         th { color: var(--text-muted); font-weight: 700; font-size: 0.76rem; text-transform: uppercase; }
 
         .badge { display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 3px 9px; border-radius: 99px; margin-bottom: 6px; }
-        .badge-Artista { background: rgba(59, 130, 246, 0.2); color: #93c5fd; }
-        .badge-Album { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
-        .badge-Cancion { background: rgba(29, 185, 84, 0.2); color: #86efac; }
-        .badge-danger { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+        .badge-Artista { background: rgba(168, 85, 247, 0.2); color: var(--violet-text); }
+        .badge-Album { background: rgba(245, 158, 11, 0.2); color: var(--warn-text); }
+        .badge-Cancion { background: rgba(var(--accent-rgb), 0.2); color: var(--accent-text); }
+        .badge-danger { background: rgba(239, 68, 68, 0.2); color: var(--danger-text); }
 
         .log-list { display: flex; flex-direction: column; gap: 10px; font-family: Consolas, monospace; font-size: 0.82rem; }
-        .log-item { background: #101016; border-left: 4px solid var(--accent); padding: 10px 14px; border-radius: 8px; }
+        .log-item { background: var(--bg-deep); border-left: 4px solid var(--accent); padding: 10px 14px; border-radius: 8px; }
         .log-item.err { border-left-color: var(--danger); }
         .log-item small { color: var(--text-muted); display: block; margin-bottom: 4px; }
 
@@ -429,7 +438,7 @@
             right: 0;
             bottom: 0;
             height: var(--player-height);
-            background: rgba(16, 16, 22, 0.97);
+            background: var(--bg-player);
             backdrop-filter: blur(12px);
             border-top: 1px solid var(--border);
             padding: 10px 22px;
@@ -455,7 +464,7 @@
         .status-chip {
             font-size: 0.72rem;
             color: var(--accent);
-            background: rgba(29, 185, 84, 0.12);
+            background: rgba(var(--accent-rgb), 0.12);
             padding: 5px 9px;
             border-radius: 99px;
             white-space: nowrap;
@@ -484,6 +493,7 @@
 
     <!-- ==================== LOGIN / REGISTRO ==================== -->
     <div id="authView">
+        <button class="btn btn-secondary btn-sm theme-float js-tema" onclick="alternarTema()" title="Cambiar tema"></button>
         <div class="auth-box">
             <div class="brand">
                 <div class="brand-dot">Q</div>
@@ -585,6 +595,7 @@
                             <small id="userIdDisplay">ID: --</small>
                         </div>
                     </div>
+                    <button class="btn btn-secondary btn-full js-tema" onclick="alternarTema()" style="margin-bottom:8px"></button>
                     <button class="btn btn-danger btn-full" onclick="cerrarSesion()">Cerrar Sesión</button>
                 </div>
             </aside>
@@ -752,6 +763,7 @@
                     <div class="sub-tabs">
                         <button class="sub-tab active" id="tabFavs" onclick="cambiarTabActividad('favoritos')">♥ Mis Favoritos (<span id="countFavs">0</span>)</button>
                         <button class="sub-tab" id="tabHist" onclick="cambiarTabActividad('historial')">🕒 Historial de Reproducciones</button>
+                        <button class="sub-tab" id="tabSinPl" onclick="cambiarTabActividad('sinplaylist')">📂 Sin playlist (<span id="countSinPl">0</span>)</button>
                     </div>
 
                     <div id="vistaFavoritos">
@@ -764,6 +776,11 @@
 
                     <div id="vistaHistorial" style="display: none;">
                         <div id="historialList" class="track-list"></div>
+                    </div>
+
+                    <div id="vistaSinPlaylist" style="display: none;">
+                        <p style="color: var(--text-muted); margin-bottom: 12px;">Canciones que te gustan y todavía no están en ninguna de tus playlists.</p>
+                        <div id="sinPlaylistList" class="track-list"></div>
                     </div>
                 </section>
 
@@ -801,7 +818,7 @@
                         <select id="selectEstadoPago" style="display:none"></select>
                         <input id="inputDescSuscripcion" type="hidden" value="Plan Mensual Estándar">
                         <button class="btn btn-primary" onclick="activarSuscripcionForm()">Activar plan</button>
-                        <div id="resultadoTxBox" style="display:none;margin-top:10px;background:#101016;padding:12px;border-radius:10px"><pre id="resultadoTxTexto" style="white-space:pre-wrap;font-size:.84rem"></pre></div>
+                        <div id="resultadoTxBox" style="display:none;margin-top:10px;background:var(--bg-deep);padding:12px;border-radius:10px"><pre id="resultadoTxTexto" style="white-space:pre-wrap;font-size:.84rem"></pre></div>
                     </div>
                     <div class="panel-card"><h4 style="margin-bottom:12px">Mis suscripciones</h4><div id="suscripcionesTableWrap" class="table-wrap"></div></div>
                 </section>
@@ -880,9 +897,9 @@
     <script>
         const DEFAULT_COVER = "data:image/svg+xml;utf8," + encodeURIComponent(
             `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300">
-                <rect width="300" height="300" fill="#1b1b22"/>
-                <circle cx="150" cy="150" r="70" fill="#1db954" opacity="0.2"/>
-                <text x="50%" y="54%" text-anchor="middle" fill="#1db954" font-family="sans-serif" font-size="64" font-weight="bold">♪</text>
+                <rect width="300" height="300" fill="#1e293b"/>
+                <circle cx="150" cy="150" r="70" fill="#60a5fa" opacity="0.2"/>
+                <text x="50%" y="54%" text-anchor="middle" fill="#60a5fa" font-family="sans-serif" font-size="64" font-weight="bold">♪</text>
             </svg>`
         );
 
@@ -1757,6 +1774,7 @@
 
             mostrarAlerta('appAlert', data.mensaje);
             registrarLog('CALL sp_agregar_cancion_playlist', true, `Canción #${idCancion} -> Playlist #${idPlaylist}`);
+            cargarSinPlaylist();
             await cargarPlaylists();
             if (playlistActiva && playlistActiva.id_playlist === idPlaylist) {
                 await cargarCancionesDePlaylist(idPlaylist);
@@ -1822,15 +1840,40 @@
 
         // ==================== 6. FAVORITOS E HISTORIAL ====================
         function cambiarTabActividad(tab) {
-            const esFav = tab === 'favoritos';
-            document.getElementById('tabFavs').classList.toggle('active', esFav);
-            document.getElementById('tabHist').classList.toggle('active', !esFav);
-            document.getElementById('vistaFavoritos').style.display = esFav ? 'block' : 'none';
-            document.getElementById('vistaHistorial').style.display = esFav ? 'none' : 'block';
+            const mapa = { favoritos: ['tabFavs', 'vistaFavoritos'], historial: ['tabHist', 'vistaHistorial'], sinplaylist: ['tabSinPl', 'vistaSinPlaylist'] };
+            Object.entries(mapa).forEach(([k, [t, v]]) => {
+                document.getElementById(t).classList.toggle('active', k === tab);
+                document.getElementById(v).style.display = k === tab ? 'block' : 'none';
+            });
+            if (tab === 'sinplaylist') cargarSinPlaylist();
+        }
+
+        async function cargarSinPlaylist() {
+            if (!usuarioActual) return;
+            const res = await fetch(`/api/actividad/sin-playlist/${usuarioActual.id_usuario}`);
+            const data = await parseResponse(res);
+            if (!res.ok || !Array.isArray(data)) {
+                mostrarAlerta('appAlert', (data && data.error) || 'No se pudo cargar esta lista', true);
+                return;
+            }
+            document.getElementById('countSinPl').textContent = data.length;
+            const cont = document.getElementById('sinPlaylistList');
+            if (data.length === 0) {
+                cont.innerHTML = `<div class="empty-state">${favoritosCache.length === 0 ? 'Aún no has marcado canciones con ♥ Me gusta.' : 'Todas tus canciones favoritas ya están en alguna playlist.'}</div>`;
+                return;
+            }
+            cont.innerHTML = data.map(c => `
+                <div class="track-row">
+                    <div class="track-row-left"><div class="track-info"><strong>${escapeHtml(c.nombre_cancion)}</strong></div></div>
+                    <div class="track-row-right">
+                        <button class="btn btn-primary btn-sm" onclick="abrirModalPlaylist(${c.id_cancion}, '${escJs(c.nombre_cancion)}')">＋ Playlist</button>
+                    </div>
+                </div>`).join('');
         }
 
         async function cargarActividadCompleta() {
             if (!usuarioActual) return;
+            cargarSinPlaylist();
             const [resFav, resHist] = await Promise.all([
                 fetch(`/api/actividad/favoritos/${usuarioActual.id_usuario}`),
                 fetch(`/api/actividad/historial/${usuarioActual.id_usuario}`)
@@ -2030,14 +2073,14 @@
             if (!res.ok) {
                 const msg = data.error || 'No se pudo activar el plan';
                 mostrarAlerta('appAlert', msg, true);
-                texto.style.color = '#fca5a5';
+                texto.style.color = 'var(--danger-text)';
                 texto.textContent = msg;
                 registrarLog('CALL sp_registrar_suscripcion', false, msg);
                 return;
             }
 
             mostrarAlerta('appAlert', data.mensaje);
-            texto.style.color = '#86efac';
+            texto.style.color = 'var(--accent-text)';
             texto.textContent = data.mensaje;
             registrarLog('CALL sp_registrar_suscripcion', true, data.mensaje);
             await cargarResumenSuscripcion();
@@ -2099,6 +2142,20 @@
             mostrarAlerta(usuarioActual ? 'appAlert' : 'authAlert', msg, true);
         });
         document.addEventListener('keydown', e => { if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'l' && usuarioActual) irASeccion('logs'); });
+
+        // ==================== TEMA ====================
+        function temaActual() { return document.documentElement.getAttribute('data-theme') || 'dark'; }
+        function actualizarBotonesTema() {
+            const oscuro = temaActual() === 'dark';
+            document.querySelectorAll('.js-tema').forEach(b => b.textContent = oscuro ? '☀️ Tema claro' : '🌙 Tema oscuro');
+        }
+        function alternarTema() {
+            const nuevo = temaActual() === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', nuevo);
+            try { localStorage.setItem('qm_theme', nuevo); } catch (e) {}
+            actualizarBotonesTema();
+        }
+        actualizarBotonesTema();
 
         // ==================== INIT ====================
         (function init() {
